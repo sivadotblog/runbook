@@ -97,8 +97,8 @@ the Quality Gates run them in CI.
 
 **Independent Test**: quickstart.md Scenario 4.
 
-- [ ] T028 [US4] Enable blog in `docusaurus.config.js` (`path: 'release-notes'`, `routeBasePath: 'release-notes'`, `blogTitle: 'Release Notes'`, `feedOptions: {type: 'all', title, description}`, `blogSidebarCount: 'ALL'`, `showReadingTime: false`); navbar item "Release Notes"
-- [ ] T029 [P] [US4] Create `release-notes/authors.yml` (`platform-team`) and `release-notes/2026-12-12-v1.0.0.md` (first release; Security fixes section)
+- [X] T028 [US4] Enable blog in `docusaurus.config.js` (`path: 'release-notes'`, `routeBasePath: 'release-notes'`, `blogTitle: 'Release Notes'`, `feedOptions: {type: 'all', title, description}`, `blogSidebarCount: 'ALL'`, `showReadingTime: false`); navbar item "Release Notes"
+- [X] T029 [P] [US4] Create `release-notes/authors.yml` (`platform-team`) and `release-notes/2026-12-12-v1.0.0.md` (first release; Security fixes section)
 
 **Checkpoint**: `build/release-notes/rss.xml` and `atom.xml` hold the v1.0.0 entry.
 
@@ -128,11 +128,11 @@ the Quality Gates run them in CI.
 
 - [X] T039 Create `.github/workflows/ci.yml` (PR + push main: npm ci, validate, test, audit `--omit=dev --audit-level=high`, build, check-build, upload Pages artifact; deploy job on main when `vars.DEPLOY_PAGES == 'true'`)
 - [X] T040 [P] Write `README.md` (purpose, quick start, layout, dependency list with reasons, scripts, GitHub setup) and `AGENTS.md` (rules for agents editing runbooks)
-- [ ] T041 Run quickstart.md scenarios 1-5 and fix failures
-- [ ] T042 Run `npm audit` and `npm run security:fix` for real; record any fixes
+- [X] T041 Run quickstart.md scenarios 1-5 and fix failures
+- [X] T042 Run `npm audit` and `npm run security:fix` for real; record any fixes
 - [X] T044 Implement `scripts/audit-gate.mjs` (`npm audit --omit=dev`, fail on high/critical, time-limited `security/audit-allowlist.json`, expired entries fail) and the `audit:gate` npm script; amend the constitution to v1.1.0 (Quality Gates)
 - [X] T045 Set `browserslist` in `package.json` (root cause of the `Cannot get final name for export '__esModule'` client build failure: ES5 targets add ES-module helpers to the CommonJS files of the OpenAPI theme)
-- [ ] T043 Create private GitHub repo `sivadotblog/runbook`, push `main`, enable Dependabot alerts and security updates, allow Actions to create PRs; check the CI run
+- [X] T043 Create private GitHub repo `sivadotblog/runbook`, push `main`, enable Dependabot alerts and security updates, allow Actions to create PRs; check the CI run (done 2026-12-13: CI and Security fix workflows green. Not done: Pages source and `DEPLOY_PAGES` variable; owner decision, because Pages of a private repo is public)
 
 ---
 
