@@ -28,14 +28,13 @@ jobs:
 
       - run: npm ci
 
+      # Exit 2 means advisories remain: continue, propose the fixes that worked, then let the
+      # audit gate decide. Any other failure stops the job.
       - name: Fix vulnerabilities
-        id: fix
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          set +e
-          npm run security:fix -- --verify="npm run build" --summary="$RUNNER_TEMP/summary.md"
-          echo "exit=$?" >> "$GITHUB_OUTPUT"
+          npm run security:fix -- --verify="npm run build" --summary="$RUNNER_TEMP/summary.md" || [ $? -eq 2 ]
 
       - name: Open or update the pull request
         env:
@@ -62,8 +61,6 @@ jobs:
               --body-file "$RUNNER_TEMP/summary.md"
           fi
 
-      - name: Fail when high or critical vulnerabilities remain
-        if: steps.fix.outputs.exit != '0'
-        run: |
-          echo "::error::High or critical vulnerabilities remain. See the job summary."
-          exit 1
+      # Same rule as CI: high or critical advisories fail unless allowlisted (with an expiry).
+      - name: Fail when blocking vulnerabilities remain
+        run: npm run audit:gate
