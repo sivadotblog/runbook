@@ -74,13 +74,14 @@ const repo = process.env.GITHUB_REPOSITORY || sh('gh', ['repo', 'view', '--json'
 if (repo) {
   const alerts = sh(
     'gh',
-    ['api', '--paginate', `repos/${repo}/dependabot/alerts?state=fixed&per_page=100`],
+    ['api', '--paginate', '--slurp', `repos/${repo}/dependabot/alerts?state=fixed&per_page=100`],
     token ? {GH_TOKEN: token} : {},
   );
   if (alerts.ok) {
-    const list = JSON.parse(`[${alerts.out.replace(/\]\s*\[/g, ',').replace(/^\[|\]$/g, '')}]`);
+    const list = JSON.parse(alerts.out || '[]').flat(); // --slurp: one array per page
+    const since = sinceDate ? new Date(sinceDate) : null;
     fromAlerts = list
-      .filter((a) => !sinceDate || (a.fixed_at && a.fixed_at > sinceDate))
+      .filter((a) => a.fixed_at && (!since || new Date(a.fixed_at) > since))
       .map(alertToRecord)
       .filter((r) => r.id && r.package);
   } else {
