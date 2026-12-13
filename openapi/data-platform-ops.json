@@ -1,0 +1,402 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Data Platform Operations API",
+    "version": "1.0.0",
+    "description": "Operational control plane for the data platform. Runbooks call these endpoints to inspect state and take safe, audited actions: pause and resume pipelines, start backfills, resync connectors, check database replication, fail over clusters, and resize warehouses.\n\nAll write operations are audited and need the `ops:write` scope. Every request needs an `X-Request-Reason` header for write operations so that the audit log shows the incident.\n\nThis file is a sample. Set `OPENAPI_SPEC` to the URL of the real `openapi.json` to build the reference from the live service.",
+    "contact": {"name": "Data Platform Team", "email": "data-platform@example.com"}
+  },
+  "servers": [
+    {"url": "https://ops-api.data-platform.example.com/v1", "description": "Production"},
+    {"url": "https://ops-api.staging.data-platform.example.com/v1", "description": "Staging"}
+  ],
+  "security": [{"bearerAuth": []}],
+  "tags": [
+    {"name": "Pipelines", "description": "Orchestrated pipelines (Airflow DAGs and dbt jobs)."},
+    {"name": "Connectors", "description": "Managed ELT connectors (Fivetran)."},
+    {"name": "Databases", "description": "Operational database clusters (PostgreSQL, Oracle)."},
+    {"name": "Warehouses", "description": "Snowflake virtual warehouses."},
+    {"name": "Jobs", "description": "Status of asynchronous operations started by this API."}
+  ],
+  "paths": {
+    "/pipelines": {
+      "get": {
+        "tags": ["Pipelines"],
+        "operationId": "listPipelines",
+        "summary": "List pipelines",
+        "description": "List pipelines with their current state. Filter by owner or state to find what an incident affects.",
+        "parameters": [
+          {"name": "state", "in": "query", "schema": {"$ref": "#/components/schemas/PipelineState"}, "description": "Return only pipelines in this state."},
+          {"name": "owner", "in": "query", "schema": {"type": "string"}, "description": "Owning team, for example `analytics-engineering`."},
+          {"$ref": "#/components/parameters/PageSize"},
+          {"$ref": "#/components/parameters/PageToken"}
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of pipelines.",
+            "content": {"application/json": {"schema": {
+              "type": "object",
+              "required": ["items"],
+              "properties": {
+                "items": {"type": "array", "items": {"$ref": "#/components/schemas/Pipeline"}},
+                "next_page_token": {"type": "string", "nullable": true}
+              }
+            }}}
+          },
+          "401": {"$ref": "#/components/responses/Unauthorized"}
+        }
+      }
+    },
+    "/pipelines/{pipelineId}": {
+      "get": {
+        "tags": ["Pipelines"],
+        "operationId": "getPipeline",
+        "summary": "Get a pipeline",
+        "description": "Get the state, schedule, and last run of one pipeline.",
+        "parameters": [{"$ref": "#/components/parameters/PipelineId"}],
+        "responses": {
+          "200": {"description": "The pipeline.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Pipeline"}}}},
+          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "404": {"$ref": "#/components/responses/NotFound"}
+        }
+      }
+    },
+    "/pipelines/{pipelineId}/pause": {
+      "post": {
+        "tags": ["Pipelines"],
+        "operationId": "pausePipeline",
+        "summary": "Pause a pipeline",
+        "description": "Stop new runs of the pipeline from starting. Runs in progress continue unless `cancel_running` is `true`. Use this to stop a pipeline that writes bad data or overloads a source.",
+        "parameters": [{"$ref": "#/components/parameters/PipelineId"}, {"$ref": "#/components/parameters/RequestReason"}],
+        "requestBody": {
+          "required": false,
+          "content": {"application/json": {"schema": {
+            "type": "object",
+            "properties": {
+              "cancel_running": {"type": "boolean", "default": false, "description": "Also cancel runs in progress."}
+            }
+          }}}
+        },
+        "responses": {
+          "200": {"description": "The pipeline is paused.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Pipeline"}}}},
+          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "403": {"$ref": "#/components/responses/Forbidden"},
+          "404": {"$ref": "#/components/responses/NotFound"}
+        }
+      }
+    },
+    "/pipelines/{pipelineId}/resume": {
+      "post": {
+        "tags": ["Pipelines"],
+        "operationId": "resumePipeline",
+        "summary": "Resume a pipeline",
+        "description": "Let new runs of a paused pipeline start again. Missed schedules are not run unless `catchup` is `true`.",
+        "parameters": [{"$ref": "#/components/parameters/PipelineId"}, {"$ref": "#/components/parameters/RequestReason"}],
+        "requestBody": {
+          "required": false,
+          "content": {"application/json": {"schema": {
+            "type": "object",
+            "properties": {
+              "catchup": {"type": "boolean", "default": false, "description": "Run the schedules missed while paused."}
+            }
+          }}}
+        },
+        "responses": {
+          "200": {"description": "The pipeline is active.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Pipeline"}}}},
+          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "403": {"$ref": "#/components/responses/Forbidden"},
+          "404": {"$ref": "#/components/responses/NotFound"}
+        }
+      }
+    },
+    "/pipelines/{pipelineId}/backfills": {
+      "post": {
+        "tags": ["Pipelines"],
+        "operationId": "createBackfill",
+        "summary": "Start a backfill",
+        "description": "Re-run a pipeline for a past date range, for example after a source outage. Returns a job; poll it with `GET /jobs/{jobId}`.",
+        "parameters": [{"$ref": "#/components/parameters/PipelineId"}, {"$ref": "#/components/parameters/RequestReason"}],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {
+            "type": "object",
+            "required": ["start", "end"],
+            "properties": {
+              "start": {"type": "string", "format": "date-time", "description": "Start of the logical date range (inclusive)."},
+              "end": {"type": "string", "format": "date-time", "description": "End of the logical date range (exclusive)."},
+              "max_active_runs": {"type": "integer", "minimum": 1, "maximum": 16, "default": 2, "description": "Runs in parallel. Keep this low to protect sources."},
+              "dry_run": {"type": "boolean", "default": false, "description": "Return the runs that would start, but do not start them."}
+            }
+          }}}
+        },
+        "responses": {
+          "202": {"description": "The backfill is accepted.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Job"}}}},
+          "400": {"$ref": "#/components/responses/BadRequest"},
+          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "403": {"$ref": "#/components/responses/Forbidden"},
+          "404": {"$ref": "#/components/responses/NotFound"},
+          "409": {"$ref": "#/components/responses/Conflict"}
+        }
+      }
+    },
+    "/connectors/{connectorId}": {
+      "get": {
+        "tags": ["Connectors"],
+        "operationId": "getConnector",
+        "summary": "Get a connector",
+        "description": "Get the sync state, last success, and last error of a managed connector.",
+        "parameters": [{"$ref": "#/components/parameters/ConnectorId"}],
+        "responses": {
+          "200": {"description": "The connector.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Connector"}}}},
+          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "404": {"$ref": "#/components/responses/NotFound"}
+        }
+      }
+    },
+    "/connectors/{connectorId}/sync": {
+      "post": {
+        "tags": ["Connectors"],
+        "operationId": "syncConnector",
+        "summary": "Start a connector sync",
+        "description": "Start an incremental sync now. Set `full_resync` to `true` only when incremental state is corrupt: a full resync re-reads the whole source and can take hours.",
+        "parameters": [{"$ref": "#/components/parameters/ConnectorId"}, {"$ref": "#/components/parameters/RequestReason"}],
+        "requestBody": {
+          "required": false,
+          "content": {"application/json": {"schema": {
+            "type": "object",
+            "properties": {
+              "full_resync": {"type": "boolean", "default": false},
+              "tables": {"type": "array", "items": {"type": "string"}, "description": "Resync only these tables (`schema.table`). Needs `full_resync`."}
+            }
+          }}}
+        },
+        "responses": {
+          "202": {"description": "The sync is accepted.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Job"}}}},
+          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "403": {"$ref": "#/components/responses/Forbidden"},
+          "404": {"$ref": "#/components/responses/NotFound"},
+          "409": {"$ref": "#/components/responses/Conflict"}
+        }
+      }
+    },
+    "/databases/{clusterId}/replication": {
+      "get": {
+        "tags": ["Databases"],
+        "operationId": "getReplicationStatus",
+        "summary": "Get replication status",
+        "description": "Get the primary, each replica, and its lag in bytes and seconds.",
+        "parameters": [{"$ref": "#/components/parameters/ClusterId"}],
+        "responses": {
+          "200": {"description": "Replication status.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ReplicationStatus"}}}},
+          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "404": {"$ref": "#/components/responses/NotFound"}
+        }
+      }
+    },
+    "/databases/{clusterId}/failover": {
+      "post": {
+        "tags": ["Databases"],
+        "operationId": "startFailover",
+        "summary": "Start a failover",
+        "description": "Promote a replica to primary. Planned failover (`mode: switchover`) waits for the replica to catch up. Emergency failover (`mode: failover`) does not wait and can lose the writes that the replica did not receive. Needs incident commander approval for `failover`.",
+        "parameters": [{"$ref": "#/components/parameters/ClusterId"}, {"$ref": "#/components/parameters/RequestReason"}],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {
+            "type": "object",
+            "required": ["mode"],
+            "properties": {
+              "mode": {"type": "string", "enum": ["switchover", "failover"]},
+              "target_replica": {"type": "string", "description": "Replica to promote. Default: the replica with the least lag."},
+              "max_lag_bytes": {"type": "integer", "default": 0, "description": "For `failover`: refuse if the target lag is above this value. 0 means no limit."}
+            }
+          }}}
+        },
+        "responses": {
+          "202": {"description": "The failover is accepted.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Job"}}}},
+          "400": {"$ref": "#/components/responses/BadRequest"},
+          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "403": {"$ref": "#/components/responses/Forbidden"},
+          "409": {"$ref": "#/components/responses/Conflict"}
+        }
+      }
+    },
+    "/warehouses/{warehouseName}": {
+      "patch": {
+        "tags": ["Warehouses"],
+        "operationId": "updateWarehouse",
+        "summary": "Resize or scale a warehouse",
+        "description": "Change the size or the multi-cluster limits of a Snowflake warehouse. The change is temporary when `revert_after_minutes` is set.",
+        "parameters": [{"$ref": "#/components/parameters/WarehouseName"}, {"$ref": "#/components/parameters/RequestReason"}],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {
+            "type": "object",
+            "properties": {
+              "size": {"$ref": "#/components/schemas/WarehouseSize"},
+              "min_cluster_count": {"type": "integer", "minimum": 1, "maximum": 10},
+              "max_cluster_count": {"type": "integer", "minimum": 1, "maximum": 10},
+              "revert_after_minutes": {"type": "integer", "minimum": 15, "maximum": 1440, "description": "Return to the previous settings after this time."}
+            }
+          }}}
+        },
+        "responses": {
+          "200": {"description": "The warehouse with the new settings.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Warehouse"}}}},
+          "400": {"$ref": "#/components/responses/BadRequest"},
+          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "403": {"$ref": "#/components/responses/Forbidden"},
+          "404": {"$ref": "#/components/responses/NotFound"}
+        }
+      }
+    },
+    "/warehouses/{warehouseName}/suspend": {
+      "post": {
+        "tags": ["Warehouses"],
+        "operationId": "suspendWarehouse",
+        "summary": "Suspend a warehouse",
+        "description": "Suspend a warehouse to stop credit use. Running queries finish first unless `abort_queries` is `true`.",
+        "parameters": [{"$ref": "#/components/parameters/WarehouseName"}, {"$ref": "#/components/parameters/RequestReason"}],
+        "requestBody": {
+          "required": false,
+          "content": {"application/json": {"schema": {
+            "type": "object",
+            "properties": {"abort_queries": {"type": "boolean", "default": false}}
+          }}}
+        },
+        "responses": {
+          "200": {"description": "The warehouse is suspended.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Warehouse"}}}},
+          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "403": {"$ref": "#/components/responses/Forbidden"},
+          "404": {"$ref": "#/components/responses/NotFound"}
+        }
+      }
+    },
+    "/jobs/{jobId}": {
+      "get": {
+        "tags": ["Jobs"],
+        "operationId": "getJob",
+        "summary": "Get a job",
+        "description": "Get the status of an asynchronous operation (backfill, sync, failover).",
+        "parameters": [{"name": "jobId", "in": "path", "required": true, "schema": {"type": "string"}, "example": "job_01HZX3K9Q7"}],
+        "responses": {
+          "200": {"description": "The job.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Job"}}}},
+          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "404": {"$ref": "#/components/responses/NotFound"}
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT", "description": "Token from the platform SSO. Read needs `ops:read`; write needs `ops:write`."}
+    },
+    "parameters": {
+      "PipelineId": {"name": "pipelineId", "in": "path", "required": true, "schema": {"type": "string"}, "example": "orders_daily"},
+      "ConnectorId": {"name": "connectorId", "in": "path", "required": true, "schema": {"type": "string"}, "example": "salesforce_prod"},
+      "ClusterId": {"name": "clusterId", "in": "path", "required": true, "schema": {"type": "string"}, "example": "pg-orders-prod"},
+      "WarehouseName": {"name": "warehouseName", "in": "path", "required": true, "schema": {"type": "string"}, "example": "TRANSFORM_WH"},
+      "RequestReason": {"name": "X-Request-Reason", "in": "header", "required": true, "schema": {"type": "string", "minLength": 5}, "description": "Why you make this change, for example the incident ID.", "example": "INC-1234 replication lag"},
+      "PageSize": {"name": "page_size", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 200, "default": 50}},
+      "PageToken": {"name": "page_token", "in": "query", "schema": {"type": "string"}}
+    },
+    "responses": {
+      "BadRequest": {"description": "The request is not valid.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}},
+      "Unauthorized": {"description": "The token is missing or expired.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}},
+      "Forbidden": {"description": "The token does not have the needed scope.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}},
+      "NotFound": {"description": "The resource does not exist.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}},
+      "Conflict": {"description": "The resource is in a state that does not allow this operation, or the same operation is already running.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+    },
+    "schemas": {
+      "PipelineState": {"type": "string", "enum": ["active", "paused", "failing", "disabled"]},
+      "RunState": {"type": "string", "enum": ["queued", "running", "success", "failed", "skipped"]},
+      "Pipeline": {
+        "type": "object",
+        "required": ["id", "state", "owner"],
+        "properties": {
+          "id": {"type": "string", "example": "orders_daily"},
+          "kind": {"type": "string", "enum": ["airflow_dag", "dbt_job"]},
+          "state": {"$ref": "#/components/schemas/PipelineState"},
+          "owner": {"type": "string", "example": "analytics-engineering"},
+          "schedule": {"type": "string", "example": "0 3 * * *"},
+          "last_run": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "run_id": {"type": "string"},
+              "state": {"$ref": "#/components/schemas/RunState"},
+              "logical_date": {"type": "string", "format": "date-time"},
+              "duration_seconds": {"type": "integer"}
+            }
+          }
+        }
+      },
+      "Connector": {
+        "type": "object",
+        "required": ["id", "service", "state"],
+        "properties": {
+          "id": {"type": "string", "example": "salesforce_prod"},
+          "service": {"type": "string", "example": "salesforce"},
+          "state": {"type": "string", "enum": ["syncing", "scheduled", "paused", "broken", "rescheduled"]},
+          "last_success_at": {"type": "string", "format": "date-time", "nullable": true},
+          "last_error": {"type": "string", "nullable": true},
+          "sync_frequency_minutes": {"type": "integer", "example": 60}
+        }
+      },
+      "ReplicationStatus": {
+        "type": "object",
+        "required": ["cluster_id", "primary", "replicas"],
+        "properties": {
+          "cluster_id": {"type": "string"},
+          "engine": {"type": "string", "enum": ["postgresql", "oracle"]},
+          "primary": {"type": "string", "example": "pg-orders-prod-1"},
+          "replicas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {"type": "string", "example": "pg-orders-prod-2"},
+                "state": {"type": "string", "enum": ["streaming", "catchup", "stopped"]},
+                "lag_bytes": {"type": "integer", "format": "int64"},
+                "lag_seconds": {"type": "number"}
+              }
+            }
+          }
+        }
+      },
+      "WarehouseSize": {"type": "string", "enum": ["XSMALL", "SMALL", "MEDIUM", "LARGE", "XLARGE", "XXLARGE"]},
+      "Warehouse": {
+        "type": "object",
+        "required": ["name", "size", "state"],
+        "properties": {
+          "name": {"type": "string", "example": "TRANSFORM_WH"},
+          "size": {"$ref": "#/components/schemas/WarehouseSize"},
+          "state": {"type": "string", "enum": ["started", "suspended", "resizing"]},
+          "min_cluster_count": {"type": "integer"},
+          "max_cluster_count": {"type": "integer"},
+          "revert_at": {"type": "string", "format": "date-time", "nullable": true}
+        }
+      },
+      "Job": {
+        "type": "object",
+        "required": ["id", "type", "state"],
+        "properties": {
+          "id": {"type": "string", "example": "job_01HZX3K9Q7"},
+          "type": {"type": "string", "enum": ["backfill", "connector_sync", "failover"]},
+          "state": {"type": "string", "enum": ["pending", "running", "succeeded", "failed", "cancelled"]},
+          "created_at": {"type": "string", "format": "date-time"},
+          "finished_at": {"type": "string", "format": "date-time", "nullable": true},
+          "message": {"type": "string", "nullable": true}
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": ["code", "message"],
+        "properties": {
+          "code": {"type": "string", "example": "conflict"},
+          "message": {"type": "string"},
+          "request_id": {"type": "string"}
+        }
+      }
+    }
+  }
+}

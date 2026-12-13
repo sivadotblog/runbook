@@ -1,0 +1,20 @@
+# dependencies
+node_modules/
+
+# build output
+build/
+.docusaurus/
+.cache-loader/
+
+# generated API reference (npm run gen-api)
+docs/api/
+
+# misc
+.DS_Store
+Thumbs.db
+*.log
+.env*
+*.tmp
+*.swp
+.vscode/
+.idea/

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Security fix records",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["id", "severity", "package", "title", "url", "from", "to", "method", "fixed_on", "release"],
+    "additionalProperties": false,
+    "properties": {
+      "id": { "type": "string" },
+      "cve": { "type": ["string", "null"] },
+      "severity": { "enum": ["low", "moderate", "high", "critical"] },
+      "package": { "type": "string" },
+      "title": { "type": "string" },
+      "url": { "type": "string" },
+      "from": { "type": "array", "items": { "type": "string" } },
+      "to": { "type": "array", "items": { "type": "string" } },
+      "method": { "enum": ["audit-fix", "override", "dependabot"] },
+      "fixed_on": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+      "release": { "type": ["string", "null"] }
+    }
+  }
+}
