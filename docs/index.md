@@ -47,7 +47,7 @@ Dashboards & Logs, Alerts, Troubleshooting, Escalation.
 ## API reference
 
 Many runbook steps call the **Data Platform Operations API** (pause a pipeline, start a
-backfill, resize a warehouse). See the [API Reference](./api/data-platform-operations-api.info.mdx).
+backfill, resize a warehouse). See the [API Reference](./api/index.md).
 
 ## Access for LLMs and scripts
 

@@ -45,7 +45,7 @@ fail later.
 - **Fivetran dashboard**: `https://fivetran.com/dashboard/connectors`
 - **Sync logs**: Snowflake `FIVETRAN_LOG.LOG` table (Fivetran Platform connector)
 - **Freshness**: Grafana "Ingestion Freshness" (`https://grafana.example.com/d/ingestion-freshness`)
-- **API**: [Get a connector](../api/get-connector.api.mdx)
+- **API**: [Get a connector](../api/get-connector.md)
 
 ## Alerts
 
@@ -57,9 +57,9 @@ fail later.
 
 **First actions**:
 
-1. Get the error with [Get a connector](../api/get-connector.api.mdx) (`last_error`) or in the Fivetran dashboard.
+1. Get the error with [Get a connector](../api/get-connector.md) (`last_error`) or in the Fivetran dashboard.
 2. If the error is an authentication error, ask the source owner for new credentials and update the connector.
-3. If the error is a timeout or a network error, start a sync with [Start a connector sync](../api/sync-connector.api.mdx) (`full_resync: false`).
+3. If the error is a timeout or a network error, start a sync with [Start a connector sync](../api/sync-connector.md) (`full_resync: false`).
 4. If the error is on the Snowflake side (warehouse suspended, permission), see [Snowflake](../warehouse/snowflake.md).
 
 ### FivetranSchemaChangeBlocked
@@ -108,8 +108,8 @@ Use only when incremental state is corrupt or data is missing. A full resync re-
 whole source and can take hours.
 
 1. Tell the owners of downstream models.
-2. Call [Start a connector sync](../api/sync-connector.api.mdx) with `full_resync: true` and, if possible, a short `tables` list.
-3. Watch the job with [Get a job](../api/get-job.api.mdx).
+2. Call [Start a connector sync](../api/sync-connector.md) with `full_resync: true` and, if possible, a short `tables` list.
+3. Watch the job with [Get a job](../api/get-job.md).
 
 ### Oracle connector (LogMiner) errors
 

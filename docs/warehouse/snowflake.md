@@ -72,7 +72,7 @@ enough compute for the load.
    ```
 
 2. If one query takes all the compute, contact its owner or cancel it: `SELECT SYSTEM$CANCEL_QUERY('<query_id>');`
-3. If the load is real, scale out for a limited time with [Resize or scale a warehouse](../api/update-warehouse.api.mdx), for example `max_cluster_count: 4`, `revert_after_minutes: 120`.
+3. If the load is real, scale out for a limited time with [Resize or scale a warehouse](../api/update-warehouse.md), for example `max_cluster_count: 4`, `revert_after_minutes: 120`.
 4. Write the change in the incident channel. The API reverts it after the set time.
 
 ### SnowflakeCreditUsageSpike
@@ -93,7 +93,7 @@ Snowflake suspends the warehouses it controls.
    ```
 
 2. Look for a warehouse that does not auto-suspend, a runaway loop, or a backfill.
-3. If the cause is a runaway job, [suspend the warehouse](../api/suspend-warehouse.api.mdx) or [pause the pipeline](../api/pause-pipeline.api.mdx).
+3. If the cause is a runaway job, [suspend the warehouse](../api/suspend-warehouse.md) or [pause the pipeline](../api/pause-pipeline.md).
 4. Before you increase a resource monitor quota, get approval from the Warehouse Platform Team lead.
 
 ### SnowflakeTaskFailed

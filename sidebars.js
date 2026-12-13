@@ -9,12 +9,11 @@ const path = require('node:path');
  * run `npm run gen-api` first.
  */
 function apiSidebar() {
-  const file = path.join(__dirname, 'docs', 'api', 'sidebar.ts');
+  const file = path.join(__dirname, 'docs', 'api', 'sidebar.json');
   if (!fs.existsSync(file)) {
-    throw new Error('docs/api/sidebar.ts is missing. Run `npm run gen-api` first.');
+    throw new Error('docs/api/sidebar.json is missing. Run `npm run gen-api` first.');
   }
-  const loaded = require(file);
-  return loaded.default ?? loaded; // the file exports the `apisidebar` items array
+  return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
 
 /**

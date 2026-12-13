@@ -46,7 +46,7 @@ and tools and LLMs can parse it. The structure is modelled on
 - Write each step as one command or one check, in a numbered list.
 - Give the exact command or query. Use `<placeholders>` for values that change.
 - Before a step that loses data or affects users, write the risk and who must approve.
-- Link to API operations in the [API Reference](../api/data-platform-operations-api.info.mdx)
+- Link to API operations in the [API Reference](../api/index.md)
   instead of copying request details.
 - Write a time limit for escalation ("if not fixed in 30 minutes, escalate").
 

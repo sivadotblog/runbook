@@ -8,7 +8,7 @@
   },
   "scripts": {
     "docusaurus": "docusaurus",
-    "gen-api": "docusaurus clean-api-docs all && docusaurus gen-api-docs all",
+    "gen-api": "node scripts/gen-api-docs.mjs",
     "prestart": "npm run gen-api",
     "start": "docusaurus start",
     "prebuild": "npm run gen-api",
@@ -28,13 +28,9 @@
     "@easyops-cn/docusaurus-search-local": "^0.55.3",
     "@mdx-js/react": "^3.1.1",
     "clsx": "^2.1.1",
-    "docusaurus-plugin-openapi-docs": "^5.3.0",
-    "docusaurus-plugin-sass": "^0.2.7",
-    "docusaurus-theme-openapi-docs": "^5.3.0",
     "prism-react-renderer": "^2.4.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "sass": "^1.109.0"
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@docusaurus/module-type-aliases": "^3.10.2"
@@ -54,13 +50,8 @@
   "overrides": {
     "tinypool": "^2.2.0",
     "websocket-driver": "^0.8.3",
-    "openapi-to-postmanv2": {
-      "js-yaml": "^4.3.3"
-    },
     "serialize-javascript": "^7.1.5",
     "css-what": "^8.1.0",
-    "glob": "^14.0.9",
-    "uuid": "^11.1.1",
-    "yaml": "^1.10.3"
+    "uuid": "^11.1.1"
   }
 }

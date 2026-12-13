@@ -26,7 +26,7 @@
   font-size: 100%;
 }
 
-/* HTTP method badges in the API sidebar (classes set by the OpenAPI plugin). */
+/* HTTP method badges in the API sidebar (classes set in docs/api/sidebar.json by gen-api). */
 .api-method > .menu__link {
   align-items: center;
   justify-content: start;
@@ -56,7 +56,7 @@
 }
 .put > .menu__link::before {
   content: 'put';
-  background-color: var(--openapi-code-blue, #3b82f6);
+  background-color: #3b82f6;
 }
 .patch > .menu__link::before {
   content: 'patch';

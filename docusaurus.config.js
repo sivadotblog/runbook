@@ -1,12 +1,13 @@
 // @ts-check
 // Docusaurus configuration for the Data Platform Runbooks site.
-// Keep this file small: stock classic preset + three plugins (OpenAPI, search, LLM export).
+// Keep this file small: stock classic preset + local search + the LLM export plugin.
+// API pages are plain Markdown in docs/api/, made by `npm run gen-api` (scripts/gen-api-docs.mjs).
 
 const {themes: prismThemes} = require('prism-react-renderer');
 
 const siteUrl = process.env.SITE_URL || 'https://sivadotblog.github.io';
 const baseUrl = process.env.BASE_URL || '/runbook/';
-// Path or URL of the OpenAPI document that drives the API reference.
+// Path or URL of the OpenAPI document that drives the API reference (also read by gen-api).
 const openapiSpec = process.env.OPENAPI_SPEC || 'openapi/data-platform-ops.json';
 
 const title = 'Data Platform Runbooks';
@@ -42,7 +43,6 @@ const config = {
         docs: {
           routeBasePath: '/',
           sidebarPath: './sidebars.js',
-          docItemComponent: '@theme/ApiItem',
           showLastUpdateTime: false,
         },
         blog: {
@@ -69,28 +69,10 @@ const config = {
   ],
 
   plugins: [
-    [
-      'docusaurus-plugin-openapi-docs',
-      {
-        id: 'api',
-        docsPluginId: 'classic',
-        config: {
-          ops: {
-            specPath: openapiSpec,
-            outputDir: 'docs/api',
-            downloadUrl: `${baseUrl}openapi.json`,
-            hideSendButton: true, // reference only: no live calls from the docs site
-            markdownExport: true, // writes <page>.md for every API page
-            sidebarOptions: {groupPathsBy: 'tag', categoryLinkSource: 'tag'},
-          },
-        },
-      },
-    ],
     [require.resolve('./plugins/llms-export.mjs'), {openapiSpec}],
   ],
 
   themes: [
-    'docusaurus-theme-openapi-docs',
     [
       require.resolve('@easyops-cn/docusaurus-search-local'),
       {

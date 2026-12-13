@@ -44,7 +44,7 @@ the data can be wrong.
 - **Run results**: Airflow task logs for `dbt_daily` and `dbt_hourly`; `target/run_results.json` in the artifacts bucket
 - **Dashboard**: Grafana "dbt Runs" (`https://grafana.example.com/d/dbt-runs`)
 - **Docs site**: `https://dbt-docs.example.com` (lineage)
-- **API**: [Get a pipeline](../api/get-pipeline.api.mdx) for `dbt_daily`
+- **API**: [Get a pipeline](../api/get-pipeline.md) for `dbt_daily`
 
 ## Alerts
 
@@ -104,13 +104,13 @@ past its SLA.
 
 ### Rerun the daily build from a point
 
-1. If the daily DAG must not run while you fix it, [pause the pipeline](../api/pause-pipeline.api.mdx) `dbt_daily`.
+1. If the daily DAG must not run while you fix it, [pause the pipeline](../api/pause-pipeline.md) `dbt_daily`.
 2. Run the selection by hand in the dbt container: `dbt build --select <model>+ --target prod`.
-3. [Resume the pipeline](../api/resume-pipeline.api.mdx).
+3. [Resume the pipeline](../api/resume-pipeline.md).
 
 ### Rebuild a mart for past dates
 
-For incremental models, use a [backfill](../api/create-backfill.api.mdx) of `dbt_daily` for the
+For incremental models, use a [backfill](../api/create-backfill.md) of `dbt_daily` for the
 date range, or run `dbt build --select <model> --full-refresh` if the table is small.
 
 ## Escalation

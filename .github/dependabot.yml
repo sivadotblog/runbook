@@ -16,8 +16,6 @@ updates:
     groups:
       docusaurus:
         patterns: ["@docusaurus/*"]
-      openapi-docs:
-        patterns: ["docusaurus-plugin-openapi-docs", "docusaurus-theme-openapi-docs"]
       react:
         patterns: ["react", "react-dom", "@mdx-js/react"]
 

@@ -59,8 +59,9 @@ Rationale: readers subscribe to the feed to learn what changed and whether they 
 ## Technology Constraints
 
 - Runtime: Node.js 22 LTS (`.nvmrc`), npm with a committed `package-lock.json`.
-- Site: Docusaurus 3.x, classic preset, `docusaurus-plugin-openapi-docs` for API reference.
-- API reference MUST be generated from an `openapi.json` file (local file or URL).
+- Site: Docusaurus 3.x, classic preset.
+- API reference MUST be generated from an `openapi.json` file (local file or URL), as plain
+  Markdown pages, by `scripts/gen-api-docs.mjs`.
 - CI/CD: GitHub Actions. Hosting: GitHub Pages (static output only, no server).
 - No analytics, trackers, or external runtime services.
 
@@ -85,4 +86,4 @@ Before a change merges, all of these MUST pass:
 - Reviewers MUST check each change against the Core Principles and Quality Gates.
   Added complexity MUST be justified in the pull request description.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-12 | **Last Amended**: 2026-12-12
+**Version**: 1.1.1 | **Ratified**: 2026-12-12 | **Last Amended**: 2026-12-13

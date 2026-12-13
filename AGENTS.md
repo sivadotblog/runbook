@@ -12,7 +12,7 @@ This repository is a Docusaurus site of operational runbooks. Read
   Troubleshooting, Escalation.
 - Quote a front matter value that contains `: `.
 - Link to other docs by relative file path (`../warehouse/snowflake.md`), and to API pages by
-  their generated file (`../api/pause-pipeline.api.mdx`), so that broken links fail the build.
+  their generated file (`../api/pause-pipeline.md`), so that broken links fail the build.
 - Do not commit `docs/api/` or `build/`. They are generated.
 - Do not edit `release-notes/` security sections by hand: `npm run release` generates them.
 - Do not remove `browserslist` from `package.json` (see README).

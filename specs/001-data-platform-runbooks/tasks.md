@@ -132,6 +132,7 @@ the Quality Gates run them in CI.
 - [X] T042 Run `npm audit` and `npm run security:fix` for real; record any fixes
 - [X] T044 Implement `scripts/audit-gate.mjs` (`npm audit --omit=dev`, fail on high/critical, time-limited `security/audit-allowlist.json`, expired entries fail) and the `audit:gate` npm script; amend the constitution to v1.1.0 (Quality Gates)
 - [X] T045 Set `browserslist` in `package.json` (root cause of the `Cannot get final name for export '__esModule'` client build failure: ES5 targets add ES-module helpers to the CommonJS files of the OpenAPI theme)
+- [X] T046 Replace `docusaurus-plugin-openapi-docs` (and its theme, `sass`, `docusaurus-plugin-sass`) with `scripts/gen-api-docs.mjs` + `scripts/lib/openapi-md.mjs` (+ tests): one Markdown page per operation, `docs/api/index.md`, `docs/api/sidebar.json`; point runbook links to `../api/<op>.md`; remove the faker allowlist entry and stale overrides (see research.md R2)
 - [X] T043 Create private GitHub repo `sivadotblog/runbook`, push `main`, enable Dependabot alerts and security updates, allow Actions to create PRs; check the CI run (done 2026-12-13: CI and Security fix workflows green. Not done: Pages source and `DEPLOY_PAGES` variable; owner decision, because Pages of a private repo is public)
 
 ---

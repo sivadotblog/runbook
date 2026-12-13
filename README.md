@@ -5,7 +5,8 @@ with [Docusaurus](https://docusaurus.io) in the style of
 [runbooks.gitlab.com](https://runbooks.gitlab.com).
 
 - **Runbooks**: one page per service, same six sections every time, checked in CI.
-- **API reference**: generated from an OpenAPI document (`openapi/data-platform-ops.json`, or a URL).
+- **API reference**: one Markdown page per operation, generated from an OpenAPI document
+  (`openapi/data-platform-ops.json`, or a URL) by `scripts/gen-api-docs.mjs`.
 - **LLM-readable**: `llms.txt`, `llms-full.txt`, and a raw `.md` copy of every page.
 - **Release notes**: a blog with RSS and Atom feeds; security fixes are listed automatically.
 - **Vulnerability management**: Dependabot plus a daily fix workflow that tries harder than
@@ -39,7 +40,7 @@ Full guides are in the site: **Contributing** > *Write a runbook*, *Vulnerabilit
 
 ```text
 docs/                 runbooks (databases/, data-integration/, warehouse/) and guides
-docs/api/             generated API pages (git-ignored; `npm run gen-api`)
+docs/api/             generated API pages and sidebar.json (git-ignored; `npm run gen-api`)
 openapi/              sample OpenAPI document
 release-notes/        release notes (blog) -> /release-notes, rss.xml, atom.xml
 security/             fixes.json (fix history), audit-allowlist.json (time-limited exceptions)
@@ -57,15 +58,19 @@ Stock Docusaurus 3 (classic preset) plus only what a requirement needs:
 | Package | Why |
 |---------|-----|
 | `@docusaurus/core`, `@docusaurus/preset-classic`, `react`, `react-dom`, `@mdx-js/react`, `prism-react-renderer`, `clsx` | Docusaurus itself |
-| `docusaurus-plugin-openapi-docs`, `docusaurus-theme-openapi-docs` | API reference from OpenAPI, with Markdown export of each API page |
-| `docusaurus-plugin-sass`, `sass` | Required peers of the OpenAPI theme |
 | `@easyops-cn/docusaurus-search-local` | Offline full-text search (no external service) |
 
-The scripts and the LLM export plugin use only Node.js built-ins.
+The scripts, the API page generator, and the LLM export plugin use only Node.js built-ins.
+
+The API reference does not use `docusaurus-plugin-openapi-docs`. That plugin depends on
+`postman-collection`, which pins a vulnerable `@faker-js/faker` (GHSA-qxc2-j82w-r537) that cannot
+be upgraded. Our generator is about 400 lines and makes plain Markdown pages, so the build
+checks runbook links to API pages, and the `.md` copies need no extra step.
 
 `package.json` sets `browserslist`. Do not remove it: without it, Babel targets ES5 and adds
-ES-module helper imports to the CommonJS files of the OpenAPI theme. The client build then
-fails with `Cannot get final name for export '__esModule'`.
+ES-module helper imports to CommonJS dependencies. The client build can then fail with
+`Cannot get final name for export '__esModule'` (this broke the build with the earlier OpenAPI
+theme).
 
 ## GitHub setup
 

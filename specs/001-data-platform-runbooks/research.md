@@ -20,6 +20,13 @@
 - **Alternatives**: Redocusaurus (single page per spec, weaker per-operation linking);
   Docusaurus-only Markdown generation (we would maintain a renderer).
 - **Note**: The theme needs `docusaurus-plugin-sass` and `sass` as peers.
+- **Superseded (2026-12-13)**: replaced by `scripts/gen-api-docs.mjs` (Node.js built-ins only),
+  which writes one Markdown page per operation, `docs/api/index.md`, and `docs/api/sidebar.json`.
+  Reason: the plugin depends on `postman-collection` 5.3.1, which pins `@faker-js/faker` 5.5.3
+  (GHSA-qxc2-j82w-r537, high). No upgrade path exists, Dependabot security updates fail, and the
+  advisory needed an allowlist entry. Redocusaurus and Scalar avoid faker, but render one page per
+  spec in the browser, so the build cannot check runbook links and there is no `.md` per
+  operation. The generator removes 4 packages (161 installed packages in all).
 
 ## R3. Search
 
@@ -41,6 +48,8 @@
 - **Update (implementation)**: `docusaurus-plugin-openapi-docs` 5.3 has `markdownExport`, which
   writes `<page>.md` for every API page. We use it and drop our own OpenAPI-to-Markdown renderer;
   `llms-full.txt` embeds `openapi.json` instead.
+- **Update (2026-12-13)**: see R2. API pages are now Markdown docs, so this plugin exports them
+  like any other doc.
 - **Alternatives**: `docusaurus-plugin-llms` 0.7 (extra dependency, less control over API
   output).
 

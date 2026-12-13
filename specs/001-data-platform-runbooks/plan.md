@@ -8,8 +8,8 @@
 
 A Docusaurus 3 site (classic preset) that hosts service runbooks for a data platform, in the
 style of runbooks.gitlab.com. Runbooks are plain Markdown under `docs/<capability>/`, checked by
-a validation script. API reference pages are generated from an OpenAPI file by
-`docusaurus-plugin-openapi-docs`. A small local plugin writes raw `.md` copies, `llms.txt`, and
+a validation script. API reference pages are generated from an OpenAPI file as plain
+Markdown by `scripts/gen-api-docs.mjs` (see research.md R2). A small local plugin writes raw `.md` copies, `llms.txt`, and
 `llms-full.txt` after the build. Release notes are a blog instance at `/release-notes` with
 RSS/Atom feeds. A release script generates each release note, including a "Security fixes"
 section built from `security/fixes.json` (written by the security fix script) and from
@@ -21,8 +21,7 @@ run the security fix loop on a schedule, and deploy to GitHub Pages when enabled
 **Language/Version**: Node.js 22 LTS, JavaScript (ESM for scripts, CommonJS-compatible config)
 
 **Primary Dependencies**: `@docusaurus/core` + `@docusaurus/preset-classic` 3.10.x, React 19,
-`docusaurus-plugin-openapi-docs` + `docusaurus-theme-openapi-docs` 5.3.x (needs
-`docusaurus-plugin-sass` + `sass`), `@easyops-cn/docusaurus-search-local` 0.55.x
+`@easyops-cn/docusaurus-search-local` 0.55.x
 
 **Storage**: Files in git (Markdown, `openapi/*.json`, `security/fixes.json`)
 
@@ -45,7 +44,7 @@ run the security fix loop on a schedule, and deploy to GitHub Pages when enabled
 
 | Principle | Check | Status |
 |-----------|-------|--------|
-| I. Simplicity First | Classic preset; 3 added packages (OpenAPI plugin+theme, local search) each map to a spec FR (FR-008, FR-007); sass packages are required peers of the OpenAPI theme. Scripts are plain Node ESM with zero deps. Content is `.md`. | PASS |
+| I. Simplicity First | Classic preset; 1 added package (local search, FR-007); the API reference (FR-008) is a zero-dependency generator script. Scripts are plain Node ESM with zero deps. Content is `.md`. | PASS |
 | II. Runbooks Follow One Structure | `templates/runbook.md` + `scripts/validate-runbooks.mjs` enforce front matter and section order; CI runs it. | PASS |
 | III. Machine-Readable by Default | `plugins/llms-export.mjs` writes `.md`, `llms.txt`, `llms-full.txt` at build time; `docs/api/` is generated and git-ignored. | PASS |
 | IV. Secure Supply Chain | `.github/dependabot.yml` (npm + actions); CI `npm audit --omit=dev --audit-level=high`; `scripts/security-fix.mjs` upgrade-then-override loop; fixes recorded. | PASS |
@@ -75,7 +74,7 @@ specs/001-data-platform-runbooks/
 ### Source Code (repository root)
 
 ```text
-docusaurus.config.js          # site, blog (release notes), OpenAPI plugin, search, llms plugin
+docusaurus.config.js          # site, blog (release notes), search, llms plugin
 sidebars.js                   # runbooks sidebar + API sidebar
 package.json / package-lock.json / .nvmrc
 docs/
