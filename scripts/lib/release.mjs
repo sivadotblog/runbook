@@ -60,7 +60,13 @@ export function mergeRecords(...lists) {
   );
 }
 
-const escapeCell = (value) => String(value).replace(/\|/g, '\\|');
+// Table cell text from external data (advisory titles): no table breaks, no raw HTML or JSX.
+const escapeCell = (value) =>
+  String(value)
+    .replace(/\|/g, '\\|')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/[{}]/g, (c) => `\\${c}`);
 const versions = (list) => (list?.length ? list.map((v) => `\`${v}\``).join(', ') : '-');
 
 /** Render a release note (Docusaurus blog post). */

@@ -69,10 +69,11 @@ test('renderReleaseNote with and without security fixes', () => {
     changes: ['feat: x'],
     dependencyUpdates: [{name: 'sass', from: '1.0.0', to: '1.1.0'}],
     securityFixes: [
-      {id: 'GHSA-1', url: 'https://github.com/advisories/GHSA-1', cve: 'CVE-1', severity: 'critical', package: 'p', from: ['0.7.5'], to: ['0.8.3'], title: 'a | b'},
+      {id: 'GHSA-1', url: 'https://github.com/advisories/GHSA-1', cve: 'CVE-1', severity: 'critical', package: 'p', from: ['0.7.5'], to: ['0.8.3'], title: 'a | b <script>{x}'},
     ],
   });
   assert.match(note, /1 security fix \(1 critical\)/);
-  assert.match(note, /\| \[GHSA-1\]\(https:\/\/github.com\/advisories\/GHSA-1\) \| CVE-1 \| critical \| `p` \| `0\.8\.3` \| `0\.7\.5` \| a \\\| b \|/);
+  assert.match(note, /\| \[GHSA-1\]\(https:\/\/github.com\/advisories\/GHSA-1\) \| CVE-1 \| critical \| `p` \| `0\.8\.3` \| `0\.7\.5` \| a \\\| b &lt;script&gt;\\\{x\\\} \|/);
+  assert.doesNotMatch(note, /<script>/);
   assert.match(note, /tags: \[release, security\]/);
 });

@@ -26,6 +26,9 @@ const config = {
   onBrokenLinks: 'throw',
   onBrokenAnchors: 'throw',
   markdown: {
+    // .md = CommonMark, .mdx = MDX. Runbooks and release notes are plain Markdown, so text
+    // such as "<1.2.3" or "{id}" in them never breaks the build.
+    format: 'detect',
     hooks: {onBrokenMarkdownLinks: 'throw'},
   },
 
