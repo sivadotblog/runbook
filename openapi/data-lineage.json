@@ -1,0 +1,142 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Data Lineage API",
+    "version": "1.0.0",
+    "description": "Catalog and lineage of the datasets on the data platform. Runbooks use it to find what a failure affects (downstream) and where bad data comes from (upstream).\n\nAll operations are read-only and need the `lineage:read` scope.\n\nThis file is a sample. Change its `spec` entry in `openapi/apis.json` to the URL of the real `openapi.json`."
+  },
+  "servers": [
+    {"url": "https://lineage-api.data-platform.example.com/v1", "description": "Production"}
+  ],
+  "security": [{"bearerAuth": []}],
+  "tags": [
+    {"name": "Datasets", "description": "Tables, topics, and views known to the catalog."},
+    {"name": "Lineage", "description": "Upstream and downstream dependencies of a dataset."}
+  ],
+  "paths": {
+    "/datasets": {
+      "get": {
+        "tags": ["Datasets"],
+        "operationId": "searchDatasets",
+        "summary": "Search datasets",
+        "description": "Find datasets by name, platform, or owner. Use it to get the dataset ID for the lineage operations.",
+        "parameters": [
+          {"name": "q", "in": "query", "required": true, "schema": {"type": "string", "minLength": 2}, "description": "Part of the dataset name.", "example": "orders"},
+          {"name": "platform", "in": "query", "schema": {"$ref": "#/components/schemas/Platform"}, "description": "Return only datasets on this platform."},
+          {"name": "page_size", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20}}
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching datasets.",
+            "content": {"application/json": {"schema": {
+              "type": "object",
+              "required": ["items"],
+              "properties": {"items": {"type": "array", "items": {"$ref": "#/components/schemas/Dataset"}}}
+            }}}
+          },
+          "401": {"$ref": "#/components/responses/Unauthorized"}
+        }
+      }
+    },
+    "/datasets/{datasetId}": {
+      "get": {
+        "tags": ["Datasets"],
+        "operationId": "getDataset",
+        "summary": "Get a dataset",
+        "description": "Get the owner, tier, and freshness of one dataset.",
+        "parameters": [{"$ref": "#/components/parameters/DatasetId"}],
+        "responses": {
+          "200": {"description": "The dataset.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Dataset"}}}},
+          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "404": {"$ref": "#/components/responses/NotFound"}
+        }
+      }
+    },
+    "/datasets/{datasetId}/downstream": {
+      "get": {
+        "tags": ["Lineage"],
+        "operationId": "getDownstream",
+        "summary": "Get downstream lineage",
+        "description": "List the datasets, dashboards, and models that read from this dataset, directly or through other datasets. Use it to find who an incident affects and whom to tell.",
+        "parameters": [{"$ref": "#/components/parameters/DatasetId"}, {"$ref": "#/components/parameters/Depth"}],
+        "responses": {
+          "200": {"description": "The downstream nodes.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/LineageGraph"}}}},
+          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "404": {"$ref": "#/components/responses/NotFound"}
+        }
+      }
+    },
+    "/datasets/{datasetId}/upstream": {
+      "get": {
+        "tags": ["Lineage"],
+        "operationId": "getUpstream",
+        "summary": "Get upstream lineage",
+        "description": "List the datasets and pipelines that this dataset reads from. Use it to find the source of bad or late data.",
+        "parameters": [{"$ref": "#/components/parameters/DatasetId"}, {"$ref": "#/components/parameters/Depth"}],
+        "responses": {
+          "200": {"description": "The upstream nodes.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/LineageGraph"}}}},
+          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "404": {"$ref": "#/components/responses/NotFound"}
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT", "description": "Token from the platform SSO with the `lineage:read` scope."}
+    },
+    "parameters": {
+      "DatasetId": {"name": "datasetId", "in": "path", "required": true, "schema": {"type": "string"}, "description": "Dataset ID: `<platform>://<fully qualified name>`.", "example": "snowflake://ANALYTICS.MARTS.FCT_ORDERS"},
+      "Depth": {"name": "depth", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 5, "default": 2}, "description": "How many hops to follow."}
+    },
+    "responses": {
+      "Unauthorized": {"description": "The token is missing or expired.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}},
+      "NotFound": {"description": "The dataset does not exist.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+    },
+    "schemas": {
+      "Platform": {"type": "string", "enum": ["postgresql", "oracle", "kafka", "snowflake"]},
+      "Dataset": {
+        "type": "object",
+        "required": ["id", "name", "platform", "owner"],
+        "properties": {
+          "id": {"type": "string", "example": "snowflake://ANALYTICS.MARTS.FCT_ORDERS"},
+          "name": {"type": "string", "example": "FCT_ORDERS"},
+          "platform": {"$ref": "#/components/schemas/Platform"},
+          "owner": {"type": "string", "example": "analytics-engineering"},
+          "tier": {"type": "integer", "minimum": 1, "maximum": 3, "description": "Business tier: 1 is the most critical.", "example": 1},
+          "freshness": {
+            "type": "object",
+            "properties": {
+              "last_updated": {"type": "string", "format": "date-time"},
+              "sla_minutes": {"type": "integer", "description": "Maximum age before the dataset is late.", "example": 180}
+            }
+          }
+        }
+      },
+      "LineageNode": {
+        "type": "object",
+        "required": ["id", "kind", "distance"],
+        "properties": {
+          "id": {"type": "string", "example": "looker://dashboards/412"},
+          "kind": {"type": "string", "enum": ["dataset", "dashboard", "ml_model", "pipeline"]},
+          "name": {"type": "string", "example": "Daily revenue"},
+          "owner": {"type": "string", "example": "finance-analytics"},
+          "distance": {"type": "integer", "minimum": 1, "description": "Hops from the requested dataset.", "example": 1}
+        }
+      },
+      "LineageGraph": {
+        "type": "object",
+        "required": ["root", "nodes"],
+        "properties": {
+          "root": {"type": "string", "description": "The requested dataset ID."},
+          "nodes": {"type": "array", "items": {"$ref": "#/components/schemas/LineageNode"}}
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": ["code", "message"],
+        "properties": {"code": {"type": "string"}, "message": {"type": "string"}, "request_id": {"type": "string"}}
+      }
+    }
+  }
+}

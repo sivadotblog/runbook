@@ -6,7 +6,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {findRunbooks} from './validate-runbooks.mjs';
-import {kebab, METHODS} from './lib/openapi-md.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const build = path.join(root, 'build');
@@ -22,7 +21,7 @@ if (!fs.existsSync(build)) {
 }
 
 // LLM files, feeds, OpenAPI document.
-for (const rel of ['llms.txt', 'llms-full.txt', 'openapi.json', 'index.md', 'api.md', 'release-notes/rss.xml', 'release-notes/atom.xml']) {
+for (const rel of ['llms.txt', 'llms-full.txt', 'index.md', 'api.md', 'release-notes/rss.xml', 'release-notes/atom.xml']) {
   need(exists(rel), `missing build/${rel}`);
 }
 const llms = exists('llms.txt') ? fs.readFileSync(path.join(build, 'llms.txt'), 'utf8') : '';
@@ -38,30 +37,24 @@ for (const file of runbooks) {
   need(llms.includes(`/${rel}.md)`), `llms.txt does not link ${rel}.md`);
 }
 
-// API overview + every API operation: HTML page + .md export (SC-003). Only for a local spec file.
-need(page('api'), 'missing API overview page api');
-const specPath = process.env.OPENAPI_SPEC || 'openapi/data-platform-ops.json';
+// API catalog; for every API in docs/api/apis.json (written by gen-api): its OpenAPI document,
+// overview page, and one page per operation, each with its .md export (SC-003).
+need(page('api'), 'missing API catalog page api');
+const apis = JSON.parse(fs.readFileSync(path.join(root, 'docs', 'api', 'apis.json'), 'utf8'));
 let operations = 0;
-if (!/^https?:\/\//.test(specPath)) {
-  const spec = JSON.parse(fs.readFileSync(path.resolve(root, specPath), 'utf8'));
-  for (const item of Object.values(spec.paths ?? {})) {
-    for (const [method, op] of Object.entries(item)) {
-      if (!METHODS.includes(method)) continue;
-      operations += 1;
-      const id = op.operationId ? kebab(op.operationId) : null;
-      if (!id) {
-        problems.push(`operation ${method.toUpperCase()} has no operationId`);
-        continue;
-      }
-      need(page(`api/${id}`), `missing API page api/${id}`);
-      need(exists(`api/${id}.md`), `missing build/api/${id}.md`);
-      need(llms.includes(`/api/${id}.md)`), `llms.txt does not link api/${id}.md`);
-    }
+for (const api of apis) {
+  need(exists(`openapi/${api.id}.json`), `missing build/openapi/${api.id}.json`);
+  need(llms.includes(`/openapi/${api.id}.json)`), `llms.txt does not link openapi/${api.id}.json`);
+  for (const rel of [`api/${api.id}`, ...api.operations.map((slug) => `api/${api.id}/${slug}`)]) {
+    need(page(rel), `missing API page ${rel}`);
+    need(exists(`${rel}.md`), `missing build/${rel}.md`);
+    need(llms.includes(`/${rel}.md)`), `llms.txt does not link ${rel}.md`);
   }
+  operations += api.operations.length;
 }
 
 if (problems.length) {
   for (const p of problems) console.error(`ERROR ${p}`);
   process.exit(1);
 }
-console.log(`build OK: ${runbooks.length} runbooks, ${operations} API operations, llms.txt, llms-full.txt, feeds`);
+console.log(`build OK: ${runbooks.length} runbooks, ${apis.length} APIs, ${operations} API operations, llms.txt, llms-full.txt, feeds`);

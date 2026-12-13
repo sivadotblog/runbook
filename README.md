@@ -5,8 +5,8 @@ with [Docusaurus](https://docusaurus.io) in the style of
 [runbooks.gitlab.com](https://runbooks.gitlab.com).
 
 - **Runbooks**: one page per service, same six sections every time, checked in CI.
-- **API reference**: one Markdown page per operation, generated from an OpenAPI document
-  (`openapi/data-platform-ops.json`, or a URL) by `scripts/gen-api-docs.mjs`.
+- **API reference**: one or more APIs, each listed in `openapi/apis.json` with its OpenAPI
+  document (a file or a URL). `scripts/gen-api-docs.mjs` makes one Markdown page per operation.
 - **LLM-readable**: `llms.txt`, `llms-full.txt`, and a raw `.md` copy of every page.
 - **Release notes**: a blog with RSS and Atom feeds; security fixes are listed automatically.
 - **Vulnerability management**: Dependabot plus a daily fix workflow that tries harder than
@@ -28,7 +28,7 @@ npm start          # http://localhost:3000/runbook/
 | Check runbooks | `npm run validate` |
 | Run script tests | `npm test` |
 | Build and check output | `npm run build && npm run check-build` |
-| Use a live OpenAPI document | `OPENAPI_SPEC=https://api.example.com/openapi.json npm run build` |
+| Add an API, or use a live OpenAPI document | Add `{"id": "<id>", "spec": "<file or URL>"}` to `openapi/apis.json`, then `npm run gen-api` |
 | Fix vulnerabilities | `npm run security:fix -- --verify="npm run build"` (see `--dry-run`) |
 | CI vulnerability gate | `npm run audit:gate` |
 | Preview a release note | `npm run release -- v1.1.0 --dry-run` |
@@ -40,12 +40,13 @@ Full guides are in the site: **Contributing** > *Write a runbook*, *Vulnerabilit
 
 ```text
 docs/                 runbooks (databases/, data-integration/, warehouse/) and guides
-docs/api/             generated API pages and sidebar.json (git-ignored; `npm run gen-api`)
-openapi/              sample OpenAPI document
+docs/api/             generated API pages, sidebar, manifest (git-ignored; `npm run gen-api`)
+openapi/apis.json     the APIs in the reference: id (URL path) + OpenAPI document (file or URL)
+openapi/*.json        sample OpenAPI documents (ops, lineage)
 release-notes/        release notes (blog) -> /release-notes, rss.xml, atom.xml
 security/             fixes.json (fix history), audit-allowlist.json (time-limited exceptions)
 templates/runbook.md  runbook template
-plugins/llms-export.mjs   writes llms.txt, llms-full.txt, openapi.json, and .md copies
+plugins/llms-export.mjs   writes llms.txt, llms-full.txt, openapi/<id>.json, and .md copies
 scripts/              validate, check-build, security-fix, audit-gate, release (+ tests)
 specs/                Spec Kit: spec, plan, tasks, contracts for this site
 .specify/             Spec Kit constitution and templates

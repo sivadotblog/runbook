@@ -1,0 +1,4 @@
+[
+  {"id": "ops", "spec": "openapi/data-platform-ops.json"},
+  {"id": "lineage", "spec": "openapi/data-lineage.json"}
+]

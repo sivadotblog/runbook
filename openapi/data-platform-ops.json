@@ -3,7 +3,7 @@
   "info": {
     "title": "Data Platform Operations API",
     "version": "1.0.0",
-    "description": "Operational control plane for the data platform. Runbooks call these endpoints to inspect state and take safe, audited actions: pause and resume pipelines, start backfills, resync connectors, check database replication, fail over clusters, and resize warehouses.\n\nAll write operations are audited and need the `ops:write` scope. Every request needs an `X-Request-Reason` header for write operations so that the audit log shows the incident.\n\nThis file is a sample. Set `OPENAPI_SPEC` to the URL of the real `openapi.json` to build the reference from the live service.",
+    "description": "Operational control plane for the data platform. Runbooks call these endpoints to inspect state and take safe, audited actions: pause and resume pipelines, start backfills, resync connectors, check database replication, fail over clusters, and resize warehouses.\n\nAll write operations are audited and need the `ops:write` scope. Every request needs an `X-Request-Reason` header for write operations so that the audit log shows the incident.\n\nThis file is a sample. Change its `spec` entry in `openapi/apis.json` to the URL of the real `openapi.json`.",
     "contact": {"name": "Data Platform Team", "email": "data-platform@example.com"}
   },
   "servers": [

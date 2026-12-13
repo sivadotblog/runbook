@@ -1,8 +1,10 @@
 // OpenAPI 3.x -> Markdown pages for the API reference (no dependencies).
 //
-// One page per operation (docs/api/<kebab-operationId>.md), one overview page (docs/api/index.md),
-// and a sidebar grouped by tag (docs/api/sidebar.json). The pages are plain CommonMark, so the
-// same file is the site page and the LLM-readable .md copy.
+// For each API in openapi/apis.json: an overview page (docs/api/<id>/index.md) and one page per
+// operation (docs/api/<id>/<kebab-operationId>.md). Also a catalog of all APIs (docs/api/index.md),
+// the sidebar (docs/api/sidebar.json), a manifest (docs/api/apis.json), and a copy of each OpenAPI
+// document (docs/api/_specs/<id>.json). The pages are plain CommonMark, so the same file is the
+// site page and the LLM-readable .md copy.
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -238,8 +240,8 @@ function curlExample(spec, {method, path: p, op}) {
   return ['```bash', lines.join(' \\\n  '), '```', ''];
 }
 
-/** Markdown page for one operation. */
-export function renderOperation(spec, entry) {
+/** Markdown page for one operation of the API `apiId`. */
+export function renderOperation(spec, entry, apiId) {
   const {method, path: p, op} = entry;
   const title = op.summary ?? `${method.toUpperCase()} ${p}`;
   const out = frontMatter({
@@ -303,7 +305,7 @@ export function renderOperation(spec, entry) {
 
   out.push('## Example request', '', ...curlExample(spec, entry));
   out.push(
-    `Source: the \`${entry.id}\` operation in the [OpenAPI document](pathname:///openapi.json).`,
+    `Source: the \`${entry.id}\` operation in the [OpenAPI document](pathname:///openapi/${apiId}.json).`,
     '',
   );
   return out.join('\n');
@@ -311,18 +313,18 @@ export function renderOperation(spec, entry) {
 
 const fieldRow = (r) => [`\`${r.name}\``, inline(r.type), r.required ? 'yes' : 'no', inline(r.description)];
 
-/** Overview page: API description, servers, authentication, and all operations by tag. */
-export function renderIndex(spec, ops) {
+/** Overview page of one API: description, servers, authentication, and its operations by tag. */
+export function renderIndex(spec, ops, apiId) {
   const info = spec.info ?? {};
   const out = frontMatter({
-    title: info.title ?? 'API Reference',
-    description: summarize(info.description ?? 'API reference.'),
+    title: info.title ?? apiId,
+    description: summarize(info.description ?? `The ${apiId} API.`),
     sidebar_label: 'Overview',
-    slug: '/api',
+    slug: `/api/${apiId}`,
   });
   out.push(`Version \`${info.version ?? '-'}\`. OpenAPI \`${spec.openapi}\`.`, '');
   if (info.description) out.push(block(info.description), '');
-  out.push('Download the [OpenAPI document](pathname:///openapi.json).', '');
+  out.push(`Download the [OpenAPI document](pathname:///openapi/${apiId}.json).`, '');
 
   if (spec.servers?.length) {
     out.push('## Servers', '', ...table(['URL', 'Description'], spec.servers.map((s) => [`\`${s.url}\``, inline(s.description ?? '')])));
@@ -365,29 +367,94 @@ export function tagOrder(spec, ops) {
   return order;
 }
 
-/** Docusaurus sidebar items: the overview, then one category per tag. */
-export function buildSidebar(spec, ops) {
-  return [
-    {type: 'doc', id: 'api/index', label: 'Overview'},
-    ...tagOrder(spec, ops).map((tag) => ({
+/** Sidebar category of one API: its overview page, then one category per tag. */
+export function sidebarCategory(spec, ops, apiId) {
+  return {
+    type: 'category',
+    label: spec.info?.title ?? apiId,
+    link: {type: 'doc', id: `api/${apiId}/index`},
+    collapsed: false,
+    items: tagOrder(spec, ops).map((tag) => ({
       type: 'category',
       label: tag,
       collapsed: false,
       items: ops
         .filter((o) => o.tag === tag)
-        .map((o) => ({type: 'doc', id: `api/${o.slug}`, label: o.op.summary ?? o.id, className: `api-method ${o.method}`})),
+        .map((o) => ({
+          type: 'doc',
+          id: `api/${apiId}/${o.slug}`,
+          label: o.op.summary ?? o.id,
+          className: `api-method ${o.method}`,
+        })),
     })),
-  ];
+  };
 }
 
-/** All files to write, as {relative path: content}. */
-export function renderApiDocs(spec) {
-  if (!/^3\./.test(String(spec.openapi))) {
-    throw new Error(`Only OpenAPI 3.x is supported (found openapi: ${JSON.stringify(spec.openapi)})`);
+/** Catalog page at /api: one row per API. */
+export function renderCatalog(apis) {
+  const out = frontMatter({
+    title: 'API Reference',
+    description: 'The APIs that the runbooks use, generated from their OpenAPI documents.',
+    sidebar_label: 'All APIs',
+    slug: '/api',
+  });
+  out.push('The runbooks link to these APIs. Each page is generated from the OpenAPI document of the API.', '');
+  out.push(
+    ...table(
+      ['API', 'Version', 'Operations', 'Description', 'OpenAPI document'],
+      apis.map(({id, spec, ops}) => [
+        `[${inline(spec.info?.title ?? id)}](./${id}/index.md)`,
+        `\`${spec.info?.version ?? '-'}\``,
+        String(ops.length),
+        inline(summarize(spec.info?.description ?? '')),
+        `[${id}.json](pathname:///openapi/${id}.json)`,
+      ]),
+    ),
+  );
+  return out.join('\n');
+}
+
+const API_ID = /^[a-z0-9][a-z0-9-]*$/;
+
+/** Check openapi/apis.json: a non-empty list of {id, spec} with unique, URL-safe ids. */
+export function validateManifest(list) {
+  if (!Array.isArray(list) || list.length === 0) {
+    throw new Error('openapi/apis.json must be a non-empty array of {"id", "spec"}');
   }
-  const ops = operations(spec);
-  const files = {'index.md': renderIndex(spec, ops)};
-  for (const entry of ops) files[`${entry.slug}.md`] = renderOperation(spec, entry);
-  files['sidebar.json'] = `${JSON.stringify(buildSidebar(spec, ops), null, 2)}\n`;
+  const ids = new Set();
+  for (const entry of list) {
+    if (!API_ID.test(entry?.id ?? '') || entry.id === 'index') {
+      throw new Error(`API id ${JSON.stringify(entry?.id)} must be lower-case letters, digits, and "-" (not "index")`);
+    }
+    if (ids.has(entry.id)) throw new Error(`API id "${entry.id}" is used twice`);
+    ids.add(entry.id);
+    if (typeof entry.spec !== 'string' || !entry.spec) throw new Error(`API "${entry.id}" needs "spec" (file path or URL)`);
+  }
+  return list;
+}
+
+/**
+ * All files to write under docs/api/, as {relative path: content}.
+ * @param {{id: string, spec: object, specText: string}[]} apis in sidebar order
+ */
+export function renderApiDocs(apis) {
+  const rendered = apis.map(({id, spec, specText}) => {
+    if (!/^3\./.test(String(spec.openapi))) {
+      throw new Error(`API "${id}": only OpenAPI 3.x is supported (found openapi: ${JSON.stringify(spec.openapi)})`);
+    }
+    return {id, spec, specText, ops: operations(spec)};
+  });
+  const files = {'index.md': renderCatalog(rendered)};
+  const sidebar = [{type: 'doc', id: 'api/index', label: 'All APIs'}];
+  const manifest = [];
+  for (const {id, spec, specText, ops} of rendered) {
+    files[`${id}/index.md`] = renderIndex(spec, ops, id);
+    for (const entry of ops) files[`${id}/${entry.slug}.md`] = renderOperation(spec, entry, id);
+    files[`_specs/${id}.json`] = specText; // copied to build/openapi/<id>.json by plugins/llms-export.mjs
+    sidebar.push(sidebarCategory(spec, ops, id));
+    manifest.push({id, title: spec.info?.title ?? id, version: spec.info?.version ?? null, operations: ops.map((o) => o.slug)});
+  }
+  files['sidebar.json'] = `${JSON.stringify(sidebar, null, 2)}\n`;
+  files['apis.json'] = `${JSON.stringify(manifest, null, 2)}\n`;
   return files;
 }

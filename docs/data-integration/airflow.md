@@ -44,7 +44,7 @@ When the scheduler is down, no new task starts. When workers are down, tasks wai
 - **Airflow UI**: `https://airflow.example.com`
 - **Dashboard**: Grafana "Airflow" (`https://grafana.example.com/d/airflow`)
 - **Logs**: `kubectl -n airflow logs deploy/airflow-scheduler`; task logs in the UI or the log bucket
-- **API**: [List pipelines](../api/list-pipelines.md), [Get a pipeline](../api/get-pipeline.md)
+- **API**: [List pipelines](../api/ops/list-pipelines.md), [Get a pipeline](../api/ops/get-pipeline.md)
 
 ## Alerts
 
@@ -70,10 +70,10 @@ When the scheduler is down, no new task starts. When workers are down, tasks wai
 
 **First actions**:
 
-1. Get the state with [Get a pipeline](../api/get-pipeline.md).
+1. Get the state with [Get a pipeline](../api/ops/get-pipeline.md).
 2. In the UI, find the task that failed or runs long.
 3. If a task failed from a temporary error, clear it in the UI to retry it.
-4. If the DAG writes bad data, [pause the pipeline](../api/pause-pipeline.md) with `cancel_running: true`, and tell the owner.
+4. If the DAG writes bad data, [pause the pipeline](../api/ops/pause-pipeline.md) with `cancel_running: true`, and tell the owner.
 5. Post the expected delay in the data consumers channel.
 
 ### AirflowTaskQueueBacklog
@@ -107,15 +107,15 @@ block other runs.
 
 Use the API so that the change is audited with the incident ID:
 
-1. [Pause a pipeline](../api/pause-pipeline.md): stops new runs. Set `cancel_running: true` to stop the current run too.
+1. [Pause a pipeline](../api/ops/pause-pipeline.md): stops new runs. Set `cancel_running: true` to stop the current run too.
 2. Fix the cause.
-3. [Resume a pipeline](../api/resume-pipeline.md). Set `catchup: true` only if the missed runs must run.
+3. [Resume a pipeline](../api/ops/resume-pipeline.md). Set `catchup: true` only if the missed runs must run.
 
 ### Backfill after a source outage
 
-1. Do a dry run: [Start a backfill](../api/create-backfill.md) with `dry_run: true`, and read the list of runs.
+1. Do a dry run: [Start a backfill](../api/ops/create-backfill.md) with `dry_run: true`, and read the list of runs.
 2. Start it with `max_active_runs` set to 2 or less, so that sources and the warehouse are not overloaded.
-3. Watch it with [Get a job](../api/get-job.md).
+3. Watch it with [Get a job](../api/ops/get-job.md).
 
 ### DAG does not show in the UI
 

@@ -165,9 +165,9 @@ exists, the fix step upgrades it, records the fix, and the release note generato
 
 **API reference**
 
-- **FR-008**: The site MUST generate API reference pages from an API description file in the
-  OpenAPI format.
-- **FR-009**: The API description source MUST be configurable as a local file or a URL.
+- **FR-008**: The site MUST generate API reference pages from one or more API description files
+  in the OpenAPI format, with a page that lists all APIs.
+- **FR-009**: Each API description source MUST be configurable as a local file or a URL.
 - **FR-010**: Runbooks MUST be able to link to individual API operations.
 
 **LLM-readable output**

@@ -44,7 +44,7 @@ the data can be wrong.
 - **Run results**: Airflow task logs for `dbt_daily` and `dbt_hourly`; `target/run_results.json` in the artifacts bucket
 - **Dashboard**: Grafana "dbt Runs" (`https://grafana.example.com/d/dbt-runs`)
 - **Docs site**: `https://dbt-docs.example.com` (lineage)
-- **API**: [Get a pipeline](../api/get-pipeline.md) for `dbt_daily`
+- **API**: [Get a pipeline](../api/ops/get-pipeline.md) for `dbt_daily`
 
 ## Alerts
 
@@ -60,7 +60,8 @@ not built.
 1. Find the failed models in the Airflow task log (`ERROR` lines) or `run_results.json`.
 2. Read the compiled SQL error. Common causes: a source column was renamed, a permission is missing, the warehouse is suspended.
 3. If the cause is in the source, follow the source runbook ([Fivetran](../data-integration/fivetran.md)).
-4. After the fix, rerun only the failed part: `dbt build --select result:error+ --state <artifacts>`.
+4. Find the dashboards and models that the failed models feed with [Get downstream lineage](../api/lineage/get-downstream.md), and tell their owners if the data is late.
+5. After the fix, rerun only the failed part: `dbt build --select result:error+ --state <artifacts>`.
 
 ### DbtTestFailed
 
@@ -72,7 +73,7 @@ not built.
 
 1. Find the test and the failing rows: `dbt test --select <test_name> --store-failures`, then query the failures table.
 2. Decide if the data is wrong or the test is wrong. Ask the model owner.
-3. If wrong data reaches a tier-1 mart, tell its consumers in the data consumers channel.
+3. If wrong data reaches a tier-1 mart, find its consumers with [Get downstream lineage](../api/lineage/get-downstream.md) and tell them in the data consumers channel.
 4. Do not disable a tier-1 test without approval from the Analytics Engineering Team lead.
 
 ### DbtSourceFreshnessFailed
@@ -104,13 +105,13 @@ past its SLA.
 
 ### Rerun the daily build from a point
 
-1. If the daily DAG must not run while you fix it, [pause the pipeline](../api/pause-pipeline.md) `dbt_daily`.
+1. If the daily DAG must not run while you fix it, [pause the pipeline](../api/ops/pause-pipeline.md) `dbt_daily`.
 2. Run the selection by hand in the dbt container: `dbt build --select <model>+ --target prod`.
-3. [Resume the pipeline](../api/resume-pipeline.md).
+3. [Resume the pipeline](../api/ops/resume-pipeline.md).
 
 ### Rebuild a mart for past dates
 
-For incremental models, use a [backfill](../api/create-backfill.md) of `dbt_daily` for the
+For incremental models, use a [backfill](../api/ops/create-backfill.md) of `dbt_daily` for the
 date range, or run `dbt build --select <model> --full-refresh` if the table is small.
 
 ## Escalation

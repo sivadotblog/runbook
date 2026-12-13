@@ -27,6 +27,11 @@
   advisory needed an allowlist entry. Redocusaurus and Scalar avoid faker, but render one page per
   spec in the browser, so the build cannot check runbook links and there is no `.md` per
   operation. The generator removes 4 packages (161 installed packages in all).
+- **Update (2026-12-13, multiple APIs)**: `openapi/apis.json` lists the APIs as
+  `[{"id", "spec"}]`; `spec` is a file path or URL, so `OPENAPI_SPEC` is removed. Each API gets
+  `/api/<id>` (overview) and `/api/<id>/<operation>`; `/api` is a catalog of all APIs. The
+  generator copies each document to `docs/api/_specs/`, so the build fetches a URL only once and
+  serves it at `/openapi/<id>.json`. The manifest order is the sidebar order.
 
 ## R3. Search
 

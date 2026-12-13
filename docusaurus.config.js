@@ -1,14 +1,12 @@
 // @ts-check
 // Docusaurus configuration for the Data Platform Runbooks site.
 // Keep this file small: stock classic preset + local search + the LLM export plugin.
-// API pages are plain Markdown in docs/api/, made by `npm run gen-api` (scripts/gen-api-docs.mjs).
+// API pages are plain Markdown in docs/api/, made by `npm run gen-api` from openapi/apis.json.
 
 const {themes: prismThemes} = require('prism-react-renderer');
 
 const siteUrl = process.env.SITE_URL || 'https://sivadotblog.github.io';
 const baseUrl = process.env.BASE_URL || '/runbook/';
-// Path or URL of the OpenAPI document that drives the API reference (also read by gen-api).
-const openapiSpec = process.env.OPENAPI_SPEC || 'openapi/data-platform-ops.json';
 
 const title = 'Data Platform Runbooks';
 const tagline =
@@ -69,7 +67,7 @@ const config = {
   ],
 
   plugins: [
-    [require.resolve('./plugins/llms-export.mjs'), {openapiSpec}],
+    require.resolve('./plugins/llms-export.mjs'),
   ],
 
   themes: [
@@ -116,7 +114,7 @@ const config = {
             items: [
               {label: 'llms.txt', href: `pathname://${baseUrl}llms.txt`},
               {label: 'llms-full.txt', href: `pathname://${baseUrl}llms-full.txt`},
-              {label: 'openapi.json', href: `pathname://${baseUrl}openapi.json`},
+              {label: 'OpenAPI documents', to: '/api'},
             ],
           },
           {

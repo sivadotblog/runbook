@@ -46,7 +46,7 @@ read-only consumers (reporting, CDC connectors) read old data.
 - **Replication**: Grafana "PostgreSQL Replication" (`https://grafana.example.com/d/postgres-replication`)
 - **Logs**: `{service="postgresql", cluster="<cluster>"}` in Loki
 - **Patroni state**: `patronictl -c /etc/patroni/patroni.yml list`
-- **API**: [Get replication status](../api/get-replication-status.md)
+- **API**: [Get replication status](../api/ops/get-replication-status.md)
 
 ## Alerts
 
@@ -59,7 +59,7 @@ Reads from that replica return old data, and a failover to it would lose recent 
 
 **First actions**:
 
-1. Check the lag per replica with [Get replication status](../api/get-replication-status.md) or this query on the primary:
+1. Check the lag per replica with [Get replication status](../api/ops/get-replication-status.md) or this query on the primary:
 
    ```sql
    SELECT application_name, state, write_lag, flush_lag, replay_lag,
@@ -69,7 +69,7 @@ Reads from that replica return old data, and a failover to it would lose recent 
 
 2. If `state` is not `streaming`, go to [Replica is not streaming](#replica-is-not-streaming).
 3. If the replica streams but replay is slow, look for long queries on the replica that block replay (`max_standby_streaming_delay`).
-4. Check for a write spike on the primary (bulk load, backfill). If a pipeline causes it, ask the owner to slow it down, or [pause the pipeline](../api/pause-pipeline.md).
+4. Check for a write spike on the primary (bulk load, backfill). If a pipeline causes it, ask the owner to slow it down, or [pause the pipeline](../api/ops/pause-pipeline.md).
 5. If lag grows for more than 30 minutes, escalate to level 2.
 
 ### PostgresConnectionsSaturated
@@ -161,7 +161,7 @@ accepting writes to prevent data loss.
 
 ### Planned switchover or emergency failover
 
-Use the [Start a failover](../api/start-failover.md) operation.
+Use the [Start a failover](../api/ops/start-failover.md) operation.
 
 - **Planned** (`mode: switchover`): waits for the replica to catch up. No data loss.
 - **Emergency** (`mode: failover`): does not wait. Needs incident commander approval. Writes that the replica did not receive are lost.

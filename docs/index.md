@@ -46,18 +46,21 @@ Dashboards & Logs, Alerts, Troubleshooting, Escalation.
 
 ## API reference
 
-Many runbook steps call the **Data Platform Operations API** (pause a pipeline, start a
-backfill, resize a warehouse). See the [API Reference](./api/index.md).
+Runbook steps call two APIs. The [Data Platform Operations API](./api/ops/index.md) takes
+actions: pause a pipeline, start a backfill, resize a warehouse. The
+[Data Lineage API](./api/lineage/index.md) finds what an incident affects. The
+[API Reference](./api/index.md) lists every API.
 
 ## Access for LLMs and scripts
 
 This site publishes plain-text copies of all content:
 
 - [`llms.txt`](pathname:///llms.txt): an index of every page, in the [llms.txt](https://llmstxt.org) format.
-- [`llms-full.txt`](pathname:///llms-full.txt): all runbooks and the OpenAPI document in one file.
+- [`llms-full.txt`](pathname:///llms-full.txt): all runbooks, API pages, and OpenAPI documents in one file.
 - Any page as Markdown: add `.md` to the page URL, for example
   [`databases/postgresql.md`](pathname:///databases/postgresql.md).
-- [`openapi.json`](pathname:///openapi.json): the API description used for the API reference.
+- `openapi/<api>.json`: the OpenAPI document of each API, for example
+  [`openapi/ops.json`](pathname:///openapi/ops.json).
 
 ## Release notes
 

@@ -24,10 +24,12 @@ and names the file.
 
 ## Scenario 2: API reference (US2)
 
-Open `/runbook/api/data-platform-operations-api`. Expect tag groups and an operation page for
-"Pause a pipeline". From the Airflow runbook, follow the "Pause pipeline" link.
+Open `/runbook/api`. Expect a row for each API in `openapi/apis.json`. Open
+`/runbook/api/ops`: expect tag groups and an operation page for "Pause a pipeline". From the
+Airflow runbook, follow the "Pause pipeline" link. From the dbt runbook, follow the
+"Get downstream lineage" link to `/runbook/api/lineage/get-downstream`.
 
-Remote spec: `OPENAPI_SPEC=https://example.com/openapi.json npm run build`.
+Remote spec: set the `spec` of an entry in `openapi/apis.json` to a URL, then `npm run build`.
 
 ## Scenario 3: LLM output (US3)
 

@@ -3,15 +3,14 @@
 // After the build it writes, relative to the site base URL:
 //   <page>.md       raw Markdown of every doc (runbooks and API pages) and release note
 //   llms.txt        index in the llmstxt.org format
-//   llms-full.txt   all docs and release notes in one file, plus the OpenAPI document
-//   openapi.json    the OpenAPI document used for the API reference
+//   llms-full.txt   all docs and release notes in one file, plus the OpenAPI documents
+//   openapi/<id>.json  the OpenAPI document of each API (from docs/api/_specs/, see gen-api)
 //
 // API pages are Markdown made by scripts/gen-api-docs.mjs, so they are exported like any doc.
 // See specs/001-data-platform-runbooks/contracts/llms-output.md.
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import {readSpecText} from '../scripts/lib/openapi-md.mjs';
 
 const DOCS_PLUGIN = 'docusaurus-plugin-content-docs';
 const BLOG_PLUGIN = 'docusaurus-plugin-content-blog';
@@ -79,7 +78,7 @@ export function rewriteLinks(markdown, sourceFile, sourceToPermalink, siteConfig
 }
 
 /** @param {import('@docusaurus/types').LoadContext} context */
-export default function llmsExport(context, options) {
+export default function llmsExport(context) {
   const {siteDir, siteConfig} = context;
   let docs = [];
   let sidebars = {};
@@ -119,10 +118,14 @@ export default function llmsExport(context, options) {
       }
       const markdownByPermalink = new Map(exported.map((e) => [e.page.permalink, e.markdown]));
 
-      // 2. OpenAPI document.
-      const spec = await readSpecText(options.openapiSpec, siteDir);
-      JSON.parse(spec); // fail the build on an invalid document
-      await fs.writeFile(path.join(outDir, 'openapi.json'), spec);
+      // 2. OpenAPI documents, as copied by `npm run gen-api`.
+      const apiDir = path.join(siteDir, 'docs', 'api');
+      const apis = JSON.parse(await fs.readFile(path.join(apiDir, 'apis.json'), 'utf8'));
+      await fs.mkdir(path.join(outDir, 'openapi'), {recursive: true});
+      for (const api of apis) {
+        api.text = await fs.readFile(path.join(apiDir, '_specs', `${api.id}.json`), 'utf8');
+        await fs.writeFile(path.join(outDir, 'openapi', `${api.id}.json`), api.text);
+      }
 
       // 3. llms.txt
       const root = `${siteConfig.url}${siteConfig.baseUrl}`;
@@ -143,11 +146,15 @@ export default function llmsExport(context, options) {
         if (!groupDocs.length) continue;
         out.push(`## ${group.label}`, '', ...groupDocs.map(line), '');
       }
-      out.push('## API Reference', '', `- [OpenAPI document](${root}openapi.json): machine-readable API description`);
-      for (const group of sidebarGroups(sidebars.api, 'API')) {
+      const apiGroups = sidebarGroups(sidebars.api, 'API Reference');
+      for (const group of apiGroups) {
+        const api = apis.find((a) => group.docIds.includes(`api/${a.id}/index`));
+        out.push(api ? `## API: ${group.label}` : `## ${group.label}`, '');
+        if (api) out.push(`- [OpenAPI document](${root}openapi/${api.id}.json): machine-readable description of ${api.title}`);
         for (const doc of group.docIds.map((id) => byId.get(id)).filter(Boolean)) out.push(line(doc));
+        out.push('');
       }
-      out.push('', '## Release Notes', '', `- [RSS feed](${root}release-notes/rss.xml)`);
+      out.push('## Release Notes', '', `- [RSS feed](${root}release-notes/rss.xml)`);
       for (const post of posts) out.push(line(post.metadata));
       out.push('');
       await fs.writeFile(path.join(outDir, 'llms.txt'), out.join('\n'));
@@ -172,11 +179,14 @@ export default function llmsExport(context, options) {
         full.push(`<!-- source: ${root}${mdPathFor(permalink, siteConfig.baseUrl)} -->`, '');
         full.push(markdownByPermalink.get(permalink).trim(), '', '---', '');
       }
-      full.push('## API Reference (OpenAPI)', '', '```json', spec.trim(), '```', '');
+      for (const api of apis) {
+        full.push(`## OpenAPI document: ${api.title}`, '', `<!-- source: ${root}openapi/${api.id}.json -->`, '');
+        full.push('```json', api.text.trim(), '```', '');
+      }
       await fs.writeFile(path.join(outDir, 'llms-full.txt'), full.join('\n'));
 
       console.log(
-        `[llms-export] wrote llms.txt, llms-full.txt, openapi.json, ${exported.length} .md pages`,
+        `[llms-export] wrote llms.txt, llms-full.txt, ${apis.length} OpenAPI documents, ${exported.length} .md pages`,
       );
     },
   };

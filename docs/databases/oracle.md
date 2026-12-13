@@ -45,7 +45,7 @@ stop updating.
 - **Dashboard**: Grafana "Oracle Overview" (`https://grafana.example.com/d/oracle-overview`)
 - **Alert log**: `$ORACLE_BASE/diag/rdbms/<db>/<sid>/trace/alert_<sid>.log`
 - **Data Guard**: `dgmgrl / "show configuration"`
-- **API**: [Get replication status](../api/get-replication-status.md) (cluster IDs `ora-erpprd`, `ora-finprd`)
+- **API**: [Get replication status](../api/ops/get-replication-status.md) (cluster IDs `ora-erpprd`, `ora-finprd`)
 
 ## Alerts
 
@@ -147,7 +147,7 @@ cannot archive redo and stops all changes (`ORA-00257`).
 4. Update Fivetran if the connector uses a host name and not the service name.
 
 Emergency failover needs incident commander approval. Use
-[Start a failover](../api/start-failover.md) with `mode: failover`, or `dgmgrl` `failover to <standby>`.
+[Start a failover](../api/ops/start-failover.md) with `mode: failover`, or `dgmgrl` `failover to <standby>`.
 
 ### High CPU or slow database
 

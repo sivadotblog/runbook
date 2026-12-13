@@ -2,7 +2,6 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
-  buildSidebar,
   deref,
   exampleFor,
   inline,
@@ -11,8 +10,10 @@ import {
   renderApiDocs,
   renderOperation,
   schemaRows,
+  sidebarCategory,
   summarize,
   typeLabel,
+  validateManifest,
 } from './openapi-md.mjs';
 
 const spec = {
@@ -121,7 +122,7 @@ test('operations keep path-level parameters and reject duplicate page names', ()
 });
 
 test('renderOperation writes parameters, body, responses and a curl example', () => {
-  const page = renderOperation(spec, operations(spec)[1]);
+  const page = renderOperation(spec, operations(spec)[1], 'test');
   assert.match(page, /^---\ntitle: "Update an item"\n/);
   assert.match(page, /`POST \/items\/\{itemId\}`/);
   assert.match(page, /\| `X-Reason` \| header \| string \| yes \| Minimum length: 5\. \|/);
@@ -130,6 +131,7 @@ test('renderOperation writes parameters, body, responses and a curl example', ()
   assert.match(page, /curl -X POST 'https:\/\/api\.example\.com\/v1\/items\/item%201'/);
   assert.match(page, /-d '\{"force":true\}'/);
   assert.match(page, /-H "Authorization: Bearer \$TOKEN"/);
+  assert.match(page, /\[OpenAPI document\]\(pathname:\/\/\/openapi\/test\.json\)/);
   assert.doesNotMatch(page, /<tag>/);
 });
 
@@ -142,22 +144,57 @@ test('a named response schema gets its field table once per page', () => {
   const page = renderOperation(spec, {...operations(spec)[0], op: {...operations(spec)[0].op, responses: {
     404: {description: 'A', content: {'application/json': {schema: {$ref: '#/components/schemas/Item'}}}},
     409: {description: 'B', content: {'application/json': {schema: {$ref: '#/components/schemas/Item'}}}},
-  }}});
+  }}}, 'test');
   assert.equal(page.match(/\| `id` \|/g).length, 1);
   assert.match(page, /Schema: `Item` \(fields above\)\./);
 });
 
-test('sidebar follows the tag order of the document', () => {
-  const sidebar = buildSidebar(spec, operations(spec));
-  assert.deepEqual(sidebar.map((i) => i.label), ['Overview', 'B', 'A']);
-  assert.deepEqual(sidebar[1].items[0], {type: 'doc', id: 'api/update-item', label: 'Update an item', className: 'api-method post'});
+test('sidebarCategory nests tags under the API and follows the tag order', () => {
+  const category = sidebarCategory(spec, operations(spec), 'test');
+  assert.equal(category.label, 'Test API');
+  assert.deepEqual(category.link, {type: 'doc', id: 'api/test/index'});
+  assert.deepEqual(category.items.map((i) => i.label), ['B', 'A']);
+  assert.deepEqual(category.items[0].items[0], {type: 'doc', id: 'api/test/update-item', label: 'Update an item', className: 'api-method post'});
 });
 
-test('renderApiDocs refuses Swagger 2.0 and renders the sample document', () => {
-  assert.throws(() => renderApiDocs({swagger: '2.0', paths: {}}), /Only OpenAPI 3/);
-  const sample = JSON.parse(fs.readFileSync(new URL('../../openapi/data-platform-ops.json', import.meta.url)));
-  const files = renderApiDocs(sample);
-  assert.equal(Object.keys(files).filter((f) => f.endsWith('.md')).length, 13);
-  assert.match(files['index.md'], /\[Pause a pipeline\]\(\.\/pause-pipeline\.md\)/);
-  assert.match(files['pause-pipeline.md'], /\| `cancel_running` \| boolean \| no \| Also cancel runs in progress\. Default: `false`\. \|/);
+test('validateManifest accepts unique URL-safe ids and rejects the rest', () => {
+  assert.doesNotThrow(() => validateManifest([{id: 'ops', spec: 'a.json'}, {id: 'lineage-v2', spec: 'https://x/openapi.json'}]));
+  assert.throws(() => validateManifest([]), /non-empty/);
+  assert.throws(() => validateManifest([{id: 'Ops', spec: 'a.json'}]), /lower-case/);
+  assert.throws(() => validateManifest([{id: 'index', spec: 'a.json'}]), /not "index"/);
+  assert.throws(() => validateManifest([{id: 'a', spec: 'a.json'}, {id: 'a', spec: 'b.json'}]), /used twice/);
+  assert.throws(() => validateManifest([{id: 'a'}]), /needs "spec"/);
+});
+
+test('renderApiDocs writes a catalog, a folder per API, the sidebar, and the manifest', () => {
+  const text = JSON.stringify(spec);
+  const files = renderApiDocs([
+    {id: 'one', spec, specText: text},
+    {id: 'two', spec: {...spec, info: {title: 'Second API', version: '2.0.0'}}, specText: text},
+  ]);
+  assert.deepEqual(Object.keys(files).sort(), [
+    '_specs/one.json', '_specs/two.json', 'apis.json', 'index.md',
+    'one/get-item.md', 'one/index.md', 'one/update-item.md',
+    'sidebar.json',
+    'two/get-item.md', 'two/index.md', 'two/update-item.md',
+  ]);
+  assert.match(files['index.md'], /slug: "\/api"/);
+  assert.match(files['index.md'], /\| \[Second API\]\(\.\/two\/index\.md\) \| `2\.0\.0` \| 2 \|/);
+  assert.match(files['two/index.md'], /slug: "\/api\/two"/);
+  assert.equal(files['_specs/one.json'], text);
+  assert.deepEqual(JSON.parse(files['sidebar.json']).map((i) => i.label), ['All APIs', 'Test API', 'Second API']);
+  assert.deepEqual(JSON.parse(files['apis.json'])[1], {id: 'two', title: 'Second API', version: '2.0.0', operations: ['get-item', 'update-item']});
+  assert.throws(() => renderApiDocs([{id: 'old', spec: {swagger: '2.0', paths: {}}, specText: ''}]), /API "old": only OpenAPI 3/);
+});
+
+test('the APIs in openapi/apis.json render', () => {
+  const list = validateManifest(JSON.parse(fs.readFileSync(new URL('../../openapi/apis.json', import.meta.url))));
+  const apis = list.map(({id, spec: file}) => {
+    const specText = fs.readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
+    return {id, spec: JSON.parse(specText), specText};
+  });
+  const files = renderApiDocs(apis);
+  assert.match(files['ops/index.md'], /\[Pause a pipeline\]\(\.\/pause-pipeline\.md\)/);
+  assert.match(files['ops/pause-pipeline.md'], /\| `cancel_running` \| boolean \| no \| Also cancel runs in progress\. Default: `false`\. \|/);
+  assert.match(files['lineage/get-downstream.md'], /\| `depth` \| query \| integer \| no \|/);
 });
