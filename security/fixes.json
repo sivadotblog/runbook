@@ -14,7 +14,7 @@
     ],
     "method": "override",
     "fixed_on": "2026-12-13",
-    "release": null
+    "release": "v1.0.0"
   },
   {
     "id": "GHSA-85c8-ppgw-ccpr",
@@ -31,7 +31,7 @@
     ],
     "method": "override",
     "fixed_on": "2026-12-13",
-    "release": null
+    "release": "v1.0.0"
   },
   {
     "id": "GHSA-v36f-rjg3-3v46",
@@ -48,14 +48,14 @@
     ],
     "method": "override",
     "fixed_on": "2026-12-13",
-    "release": null
+    "release": "v1.0.0"
   },
   {
     "id": "GHSA-5p4m-2wfm-xmqj",
     "cve": null,
     "severity": "high",
     "package": "js-yaml",
-    "title": "JS-YAML: Quadratic CPU consumption in !!omap resolution (3.x and 4.x) \u2014 CVE-2026-59870 fix not backported",
+    "title": "JS-YAML: Quadratic CPU consumption in !!omap resolution (3.x and 4.x) — CVE-2026-59870 fix not backported",
     "url": "https://github.com/advisories/GHSA-5p4m-2wfm-xmqj",
     "from": [
       "4.3.0"
@@ -66,7 +66,7 @@
     ],
     "method": "override",
     "fixed_on": "2026-12-13",
-    "release": null
+    "release": "v1.0.0"
   },
   {
     "id": "GHSA-2883-xcg3-v3hh",
@@ -84,7 +84,7 @@
     ],
     "method": "override",
     "fixed_on": "2026-12-13",
-    "release": null
+    "release": "v1.0.0"
   },
   {
     "id": "GHSA-5c6j-r48x-rmvq",
@@ -101,7 +101,7 @@
     ],
     "method": "override",
     "fixed_on": "2026-12-13",
-    "release": null
+    "release": "v1.0.0"
   },
   {
     "id": "GHSA-c4gv-fww2-jp3r",
@@ -118,7 +118,7 @@
     ],
     "method": "override",
     "fixed_on": "2026-12-13",
-    "release": null
+    "release": "v1.0.0"
   },
   {
     "id": "GHSA-9g4r-f5gq-qjrr",
@@ -135,7 +135,7 @@
     ],
     "method": "override",
     "fixed_on": "2026-12-13",
-    "release": null
+    "release": "v1.0.0"
   },
   {
     "id": "GHSA-7487-9gcw-9w8w",
@@ -152,7 +152,7 @@
     ],
     "method": "override",
     "fixed_on": "2026-12-13",
-    "release": null
+    "release": "v1.0.0"
   },
   {
     "id": "GHSA-v674-7268-hvqh",
@@ -169,7 +169,7 @@
     ],
     "method": "override",
     "fixed_on": "2026-12-13",
-    "release": null
+    "release": "v1.0.0"
   },
   {
     "id": "GHSA-j7r2-xppq-m353",
@@ -186,7 +186,7 @@
     ],
     "method": "override",
     "fixed_on": "2026-12-13",
-    "release": null
+    "release": "v1.0.0"
   },
   {
     "id": "GHSA-mxfr-rg9v-vp3c",
@@ -203,7 +203,7 @@
     ],
     "method": "override",
     "fixed_on": "2026-12-13",
-    "release": null
+    "release": "v1.0.0"
   },
   {
     "id": "GHSA-pgmr-8h6h-x8vv",
@@ -220,7 +220,7 @@
     ],
     "method": "override",
     "fixed_on": "2026-12-13",
-    "release": null
+    "release": "v1.0.0"
   },
   {
     "id": "GHSA-4x64-245j-54h4",
@@ -237,7 +237,7 @@
     ],
     "method": "override",
     "fixed_on": "2026-12-13",
-    "release": null
+    "release": "v1.0.0"
   },
   {
     "id": "GHSA-2xp8-p559-r942",
@@ -254,7 +254,7 @@
     ],
     "method": "override",
     "fixed_on": "2026-12-13",
-    "release": null
+    "release": "v1.0.0"
   },
   {
     "id": "GHSA-9j36-46c5-8qff",
@@ -271,7 +271,7 @@
     ],
     "method": "override",
     "fixed_on": "2026-12-13",
-    "release": null
+    "release": "v1.0.0"
   },
   {
     "id": "GHSA-c6wh-w8c3-cv3g",
@@ -288,7 +288,7 @@
     ],
     "method": "override",
     "fixed_on": "2026-12-13",
-    "release": null
+    "release": "v1.0.0"
   },
   {
     "id": "GHSA-qj8w-gfj5-8c6v",
@@ -305,7 +305,7 @@
     ],
     "method": "override",
     "fixed_on": "2026-12-13",
-    "release": null
+    "release": "v1.0.0"
   },
   {
     "id": "GHSA-w5hq-g745-h8pq",
@@ -322,7 +322,7 @@
     ],
     "method": "override",
     "fixed_on": "2026-12-13",
-    "release": null
+    "release": "v1.0.0"
   },
   {
     "id": "GHSA-48c2-rrv3-qjmp",
@@ -339,7 +339,7 @@
     ],
     "method": "override",
     "fixed_on": "2026-12-13",
-    "release": null
+    "release": "v1.0.0"
   },
   {
     "id": "GHSA-m5mm-p8h7-m29v",
@@ -356,6 +356,6 @@
     ],
     "method": "override",
     "fixed_on": "2026-12-13",
-    "release": null
+    "release": "v1.0.0"
   }
 ]
