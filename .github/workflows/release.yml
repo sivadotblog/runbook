@@ -1,0 +1,62 @@
+# Manual release: generate the release note (with the security fixes section), commit it,
+# tag the version, create a GitHub release, and start CI to deploy the site.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version, for example v1.1.0"
+        required: true
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Generate release note
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # Optional secret: a token with "Dependabot alerts: read", so that fixes merged from
+          # Dependabot pull requests are listed too. Without it, security/fixes.json is used.
+          DEPENDABOT_ALERTS_TOKEN: ${{ secrets.DEPENDABOT_ALERTS_TOKEN }}
+        run: npm run release -- "$VERSION"
+
+      - name: Build
+        run: npm run build
+
+      - name: Commit, tag, and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add release-notes security/fixes.json
+          git commit -m "chore(release): $VERSION"
+          git tag "$VERSION"
+          git push origin "HEAD:main" "$VERSION"
+          note=$(ls release-notes/*-"$VERSION".md)
+          awk 'n >= 2 { print } /^---$/ { n++ }' "$note" > "$RUNNER_TEMP/notes.md"
+          gh release create "$VERSION" --title "$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+          # Pushes made with GITHUB_TOKEN do not start workflows: start CI to deploy the site.
+          gh workflow run ci.yml --ref main

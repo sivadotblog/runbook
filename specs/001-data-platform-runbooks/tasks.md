@@ -84,7 +84,7 @@ the Quality Gates run them in CI.
 
 - [X] T024 [US3] Turn on `markdownExport: true`, `downloadUrl`, and `hideSendButton: true` for the OpenAPI plugin in `docusaurus.config.js` (per-operation `.md` without our own renderer; see research R4 update)
 - [X] T025 [US3] Implement `plugins/llms-export.mjs` (`allContentLoaded` collects docs from the classic docs plugin; `postBuild` writes files per contracts/llms-output.md) and register it in `docusaurus.config.js`
-- [ ] T026 [US3] Implement `scripts/check-build.mjs` (contracts/scripts-cli.md `check-build` list) and the `check-build` npm script
+- [X] T026 [US3] Implement `scripts/check-build.mjs` (contracts/scripts-cli.md `check-build` list) and the `check-build` npm script
 - [X] T027 [P] [US3] Add an "LLM access" section to `docs/index.md` and a link to `llms.txt` in the footer of `docusaurus.config.js`
 
 **Checkpoint**: `npm run build && npm run check-build` pass.
@@ -110,15 +110,15 @@ the Quality Gates run them in CI.
 
 **Independent Test**: quickstart.md Scenario 5.
 
-- [ ] T030 [P] [US5] Create `.github/dependabot.yml` (npm weekly grouped: docusaurus, openapi, others; github-actions weekly; labels `dependencies`)
-- [ ] T031 [P] [US5] Implement `scripts/lib/audit.mjs` (parse `npm audit --json` into advisories `{id, cve, severity, package, title, url, range}`; read installed versions per package from `package-lock.json`; diff before/after into fix records "severity: low, moderate, high, critical"; "method: audit-fix | override | dependabot") with test `scripts/lib/audit.test.mjs`
-- [ ] T032 [US5] Implement `scripts/security-fix.mjs` (attempt loop, default 5: `npm audit fix`, then `overrides` same-major newest, then newest overall; `--dry-run`, `--max-attempts=N`; append records to `security/fixes.json`; exit 2 when unfixable high/critical remain)
-- [ ] T033 [P] [US5] Create `security/fixes.json` (`[]`) and `security/README.md`
-- [ ] T034 [US5] Implement `scripts/lib/release.mjs` (render release note from changes, dependency bumps, security fixes; "No security fixes in this release" when empty) with test `scripts/lib/release.test.mjs`
-- [ ] T035 [US5] Implement `scripts/release-notes.mjs` (gather git log since last `v*` tag, Dependabot bump commits, unreleased fixes, fixed Dependabot alerts via `gh api` when available; write `release-notes/<date>-<version>.md`; mark fixes released; `--dry-run`)
-- [ ] T036 [US5] Create `.github/workflows/security-fix.yml` (daily cron + dispatch: npm ci, `npm run security:fix`, build, open/update PR `security/auto-fix` with `gh`)
-- [ ] T037 [US5] Create `.github/workflows/release.yml` (dispatch input `version`: run release script, commit note, tag, push, create GitHub release with the note body)
-- [ ] T038 [P] [US5] Write `docs/contributing/security.md` and `docs/contributing/release-process.md`
+- [X] T030 [P] [US5] Create `.github/dependabot.yml` (npm weekly grouped: docusaurus, openapi, others; github-actions weekly; labels `dependencies`)
+- [X] T031 [P] [US5] Implement `scripts/lib/audit.mjs` (parse `npm audit --json` into advisories `{id, cve, severity, package, title, url, range}`; read installed versions per package from `package-lock.json`; diff before/after into fix records "severity: low, moderate, high, critical"; "method: audit-fix | override | dependabot") with test `scripts/lib/audit.test.mjs`
+- [X] T032 [US5] Implement `scripts/security-fix.mjs` (attempt loop, default 5: `npm audit fix`, then `overrides` same-major newest, then newest overall; `--dry-run`, `--max-attempts=N`; append records to `security/fixes.json`; exit 2 when unfixable high/critical remain)
+- [X] T033 [P] [US5] Create `security/fixes.json` (`[]`) and `security/README.md`
+- [X] T034 [US5] Implement `scripts/lib/release.mjs` (render release note from changes, dependency bumps, security fixes; "No security fixes in this release" when empty) with test `scripts/lib/release.test.mjs`
+- [X] T035 [US5] Implement `scripts/release-notes.mjs` (gather git log since last `v*` tag, Dependabot bump commits, unreleased fixes, fixed Dependabot alerts via `gh api` when available; write `release-notes/<date>-<version>.md`; mark fixes released; `--dry-run`)
+- [X] T036 [US5] Create `.github/workflows/security-fix.yml` (daily cron + dispatch: npm ci, `npm run security:fix`, build, open/update PR `security/auto-fix` with `gh`)
+- [X] T037 [US5] Create `.github/workflows/release.yml` (dispatch input `version`: run release script, commit note, tag, push, create GitHub release with the note body)
+- [X] T038 [P] [US5] Write `docs/contributing/security.md` and `docs/contributing/release-process.md`
 
 **Checkpoint**: `npm run security:fix -- --dry-run` and `npm run release -- v9.9.9 --dry-run` work.
 
@@ -126,10 +126,12 @@ the Quality Gates run them in CI.
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T039 Create `.github/workflows/ci.yml` (PR + push main: npm ci, validate, test, audit `--omit=dev --audit-level=high`, build, check-build, upload Pages artifact; deploy job on main when `vars.DEPLOY_PAGES == 'true'`)
-- [ ] T040 [P] Write `README.md` (purpose, quick start, layout, dependency list with reasons, scripts, GitHub setup) and `AGENTS.md` (rules for agents editing runbooks)
+- [X] T039 Create `.github/workflows/ci.yml` (PR + push main: npm ci, validate, test, audit `--omit=dev --audit-level=high`, build, check-build, upload Pages artifact; deploy job on main when `vars.DEPLOY_PAGES == 'true'`)
+- [X] T040 [P] Write `README.md` (purpose, quick start, layout, dependency list with reasons, scripts, GitHub setup) and `AGENTS.md` (rules for agents editing runbooks)
 - [ ] T041 Run quickstart.md scenarios 1-5 and fix failures
 - [ ] T042 Run `npm audit` and `npm run security:fix` for real; record any fixes
+- [X] T044 Implement `scripts/audit-gate.mjs` (`npm audit --omit=dev`, fail on high/critical, time-limited `security/audit-allowlist.json`, expired entries fail) and the `audit:gate` npm script; amend the constitution to v1.1.0 (Quality Gates)
+- [X] T045 Set `browserslist` in `package.json` (root cause of the `Cannot get final name for export '__esModule'` client build failure: ES5 targets add ES-module helpers to the CommonJS files of the OpenAPI theme)
 - [ ] T043 Create private GitHub repo `sivadotblog/runbook`, push `main`, enable Dependabot alerts and security updates, allow Actions to create PRs; check the CI run
 
 ---

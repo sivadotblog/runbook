@@ -1,0 +1,361 @@
+[
+  {
+    "id": "GHSA-5gmw-xhrv-c9v3",
+    "cve": "CVE-2026-104848",
+    "severity": "critical",
+    "package": "tinypool",
+    "title": "Tinypool: Prototype Pollution gadget in worker options leads to Remote Code Execution",
+    "url": "https://github.com/advisories/GHSA-5gmw-xhrv-c9v3",
+    "from": [
+      "1.1.1"
+    ],
+    "to": [
+      "2.2.0"
+    ],
+    "method": "override",
+    "fixed_on": "2026-12-13",
+    "release": null
+  },
+  {
+    "id": "GHSA-85c8-ppgw-ccpr",
+    "cve": "CVE-2026-104849",
+    "severity": "critical",
+    "package": "tinypool",
+    "title": "Tinypool: Prototype Pollution Gadget to RCE in run() options",
+    "url": "https://github.com/advisories/GHSA-85c8-ppgw-ccpr",
+    "from": [
+      "1.1.1"
+    ],
+    "to": [
+      "2.2.0"
+    ],
+    "method": "override",
+    "fixed_on": "2026-12-13",
+    "release": null
+  },
+  {
+    "id": "GHSA-v36f-rjg3-3v46",
+    "cve": "CVE-2026-140004",
+    "severity": "critical",
+    "package": "websocket-driver",
+    "title": "websocket-driver: Message corruption and denial of service triggered by crafted client message",
+    "url": "https://github.com/advisories/GHSA-v36f-rjg3-3v46",
+    "from": [
+      "0.7.5"
+    ],
+    "to": [
+      "0.8.3"
+    ],
+    "method": "override",
+    "fixed_on": "2026-12-13",
+    "release": null
+  },
+  {
+    "id": "GHSA-5p4m-2wfm-xmqj",
+    "cve": null,
+    "severity": "high",
+    "package": "js-yaml",
+    "title": "JS-YAML: Quadratic CPU consumption in !!omap resolution (3.x and 4.x) \u2014 CVE-2026-59870 fix not backported",
+    "url": "https://github.com/advisories/GHSA-5p4m-2wfm-xmqj",
+    "from": [
+      "4.3.0"
+    ],
+    "to": [
+      "4.3.3",
+      "5.6.0"
+    ],
+    "method": "override",
+    "fixed_on": "2026-12-13",
+    "release": null
+  },
+  {
+    "id": "GHSA-2883-xcg3-v3hh",
+    "cve": "CVE-2026-84375",
+    "severity": "high",
+    "package": "js-yaml",
+    "title": "js-yaml: maxTotalMergeKeys does not limit CPU use for empty merge sources",
+    "url": "https://github.com/advisories/GHSA-2883-xcg3-v3hh",
+    "from": [
+      "4.3.0"
+    ],
+    "to": [
+      "4.3.3",
+      "5.6.0"
+    ],
+    "method": "override",
+    "fixed_on": "2026-12-13",
+    "release": null
+  },
+  {
+    "id": "GHSA-5c6j-r48x-rmvq",
+    "cve": null,
+    "severity": "high",
+    "package": "serialize-javascript",
+    "title": "Serialize JavaScript is Vulnerable to RCE via RegExp.flags and Date.prototype.toISOString()",
+    "url": "https://github.com/advisories/GHSA-5c6j-r48x-rmvq",
+    "from": [
+      "6.0.2"
+    ],
+    "to": [
+      "7.1.5"
+    ],
+    "method": "override",
+    "fixed_on": "2026-12-13",
+    "release": null
+  },
+  {
+    "id": "GHSA-c4gv-fww2-jp3r",
+    "cve": "CVE-2026-140003",
+    "severity": "high",
+    "package": "websocket-driver",
+    "title": "websocket-driver: Denial of service triggered by malformed Sec-WebSocket-Key1 header",
+    "url": "https://github.com/advisories/GHSA-c4gv-fww2-jp3r",
+    "from": [
+      "0.7.5"
+    ],
+    "to": [
+      "0.8.3"
+    ],
+    "method": "override",
+    "fixed_on": "2026-12-13",
+    "release": null
+  },
+  {
+    "id": "GHSA-9g4r-f5gq-qjrr",
+    "cve": "CVE-2026-140005",
+    "severity": "high",
+    "package": "websocket-driver",
+    "title": "websocket-driver: Denial of service triggered by client sending a single pong frame",
+    "url": "https://github.com/advisories/GHSA-9g4r-f5gq-qjrr",
+    "from": [
+      "0.7.5"
+    ],
+    "to": [
+      "0.8.3"
+    ],
+    "method": "override",
+    "fixed_on": "2026-12-13",
+    "release": null
+  },
+  {
+    "id": "GHSA-7487-9gcw-9w8w",
+    "cve": "CVE-2026-140001",
+    "severity": "high",
+    "package": "websocket-driver",
+    "title": "websocket-driver: Memory exhaustion triggered by buffering of zero-length fragmented frames",
+    "url": "https://github.com/advisories/GHSA-7487-9gcw-9w8w",
+    "from": [
+      "0.7.5"
+    ],
+    "to": [
+      "0.8.3"
+    ],
+    "method": "override",
+    "fixed_on": "2026-12-13",
+    "release": null
+  },
+  {
+    "id": "GHSA-v674-7268-hvqh",
+    "cve": "CVE-2026-140002",
+    "severity": "high",
+    "package": "websocket-driver",
+    "title": "websocket-driver: Memory exhaustion triggered by buffering of data received after socket is closed",
+    "url": "https://github.com/advisories/GHSA-v674-7268-hvqh",
+    "from": [
+      "0.7.5"
+    ],
+    "to": [
+      "0.8.3"
+    ],
+    "method": "override",
+    "fixed_on": "2026-12-13",
+    "release": null
+  },
+  {
+    "id": "GHSA-j7r2-xppq-m353",
+    "cve": "CVE-2026-140000",
+    "severity": "high",
+    "package": "websocket-driver",
+    "title": "websocket-driver: Memory exhaustion triggered by small fragment frames holding long-lived references to TCP reads",
+    "url": "https://github.com/advisories/GHSA-j7r2-xppq-m353",
+    "from": [
+      "0.7.5"
+    ],
+    "to": [
+      "0.8.3"
+    ],
+    "method": "override",
+    "fixed_on": "2026-12-13",
+    "release": null
+  },
+  {
+    "id": "GHSA-mxfr-rg9v-vp3c",
+    "cve": "CVE-2026-144303",
+    "severity": "high",
+    "package": "websocket-driver",
+    "title": "websocket-driver: Server crash triggered by client sending message data in the same TCP chunk as request headers",
+    "url": "https://github.com/advisories/GHSA-mxfr-rg9v-vp3c",
+    "from": [
+      "0.7.5"
+    ],
+    "to": [
+      "0.8.3"
+    ],
+    "method": "override",
+    "fixed_on": "2026-12-13",
+    "release": null
+  },
+  {
+    "id": "GHSA-pgmr-8h6h-x8vv",
+    "cve": "CVE-2026-144302",
+    "severity": "high",
+    "package": "websocket-driver",
+    "title": "websocket-driver: Memory exhaustion triggered by client continuing to send message data after the server sent a Close frame",
+    "url": "https://github.com/advisories/GHSA-pgmr-8h6h-x8vv",
+    "from": [
+      "0.7.5"
+    ],
+    "to": [
+      "0.8.3"
+    ],
+    "method": "override",
+    "fixed_on": "2026-12-13",
+    "release": null
+  },
+  {
+    "id": "GHSA-4x64-245j-54h4",
+    "cve": "CVE-2026-141401",
+    "severity": "moderate",
+    "package": "css-what",
+    "title": "css-what accepts and re-emits raw CSS structural delimiters in selectors (scope-escape / CSS injection in consumers)",
+    "url": "https://github.com/advisories/GHSA-4x64-245j-54h4",
+    "from": [
+      "6.2.2"
+    ],
+    "to": [
+      "8.1.0"
+    ],
+    "method": "override",
+    "fixed_on": "2026-12-13",
+    "release": null
+  },
+  {
+    "id": "GHSA-2xp8-p559-r942",
+    "cve": "CVE-2026-141400",
+    "severity": "moderate",
+    "package": "css-what",
+    "title": "css-what: Deeply nested selectors overflow the parser call stack",
+    "url": "https://github.com/advisories/GHSA-2xp8-p559-r942",
+    "from": [
+      "6.2.2"
+    ],
+    "to": [
+      "8.1.0"
+    ],
+    "method": "override",
+    "fixed_on": "2026-12-13",
+    "release": null
+  },
+  {
+    "id": "GHSA-9j36-46c5-8qff",
+    "cve": "CVE-2026-141399",
+    "severity": "moderate",
+    "package": "css-what",
+    "title": "css-what: Serializing deeply nested selector ASTs exhausts the call stack",
+    "url": "https://github.com/advisories/GHSA-9j36-46c5-8qff",
+    "from": [
+      "6.2.2"
+    ],
+    "to": [
+      "8.1.0"
+    ],
+    "method": "override",
+    "fixed_on": "2026-12-13",
+    "release": null
+  },
+  {
+    "id": "GHSA-c6wh-w8c3-cv3g",
+    "cve": "CVE-2026-144291",
+    "severity": "moderate",
+    "package": "glob",
+    "title": "Glob: Absolute `ignore` pattern silently bypassed when `root`/`cwd` path contains braces",
+    "url": "https://github.com/advisories/GHSA-c6wh-w8c3-cv3g",
+    "from": [
+      "7.2.3"
+    ],
+    "to": [
+      "14.0.9"
+    ],
+    "method": "override",
+    "fixed_on": "2026-12-13",
+    "release": null
+  },
+  {
+    "id": "GHSA-qj8w-gfj5-8c6v",
+    "cve": "CVE-2026-34043",
+    "severity": "moderate",
+    "package": "serialize-javascript",
+    "title": "Serialize JavaScript has CPU Exhaustion Denial of Service via crafted array-like objects",
+    "url": "https://github.com/advisories/GHSA-qj8w-gfj5-8c6v",
+    "from": [
+      "6.0.2"
+    ],
+    "to": [
+      "7.1.5"
+    ],
+    "method": "override",
+    "fixed_on": "2026-12-13",
+    "release": null
+  },
+  {
+    "id": "GHSA-w5hq-g745-h8pq",
+    "cve": "CVE-2026-41907",
+    "severity": "moderate",
+    "package": "uuid",
+    "title": "uuid: Missing buffer bounds check in v3/v5/v6 when buf is provided",
+    "url": "https://github.com/advisories/GHSA-w5hq-g745-h8pq",
+    "from": [
+      "8.3.2"
+    ],
+    "to": [
+      "11.1.1"
+    ],
+    "method": "override",
+    "fixed_on": "2026-12-13",
+    "release": null
+  },
+  {
+    "id": "GHSA-48c2-rrv3-qjmp",
+    "cve": "CVE-2026-33532",
+    "severity": "moderate",
+    "package": "yaml",
+    "title": "yaml is vulnerable to Stack Overflow via deeply nested YAML collections",
+    "url": "https://github.com/advisories/GHSA-48c2-rrv3-qjmp",
+    "from": [
+      "1.10.2"
+    ],
+    "to": [
+      "1.10.3"
+    ],
+    "method": "override",
+    "fixed_on": "2026-12-13",
+    "release": null
+  },
+  {
+    "id": "GHSA-m5mm-p8h7-m29v",
+    "cve": "CVE-2026-115897",
+    "severity": "low",
+    "package": "serialize-javascript",
+    "title": "Serialize JavaScript: Cross-site scripting (XSS) via unescaped </script at the end of a serialized function body",
+    "url": "https://github.com/advisories/GHSA-m5mm-p8h7-m29v",
+    "from": [
+      "6.0.2"
+    ],
+    "to": [
+      "7.1.5"
+    ],
+    "method": "override",
+    "fixed_on": "2026-12-13",
+    "release": null
+  }
+]

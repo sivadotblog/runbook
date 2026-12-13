@@ -38,6 +38,8 @@ Rationale: LLM agents and scripts consume runbooks as text; one source keeps the
 
 - Dependabot MUST scan npm and GitHub Actions dependencies.
 - CI MUST fail on known `high` or `critical` npm vulnerabilities in production dependencies.
+  The only exception is an entry in `security/audit-allowlist.json` with a reason and an
+  expiry date no more than 30 days ahead; an expired entry MUST fail CI.
 - When a fix exists, the newest non-vulnerable version MUST be used, through a direct upgrade
   first and an `overrides` pin only when the upstream package lags.
 - Security fixes MUST be summarized in the release notes.
@@ -67,10 +69,12 @@ Rationale: readers subscribe to the feed to learn what changed and whether they 
 Before a change merges, all of these MUST pass:
 
 1. `npm run validate` (runbook structure rules).
-2. `npm run build` with `onBrokenLinks: 'throw'`.
-3. `npm audit --omit=dev --audit-level=high`.
-4. The build output contains `llms.txt`, `llms-full.txt`, `rss.xml` for release notes,
-   and the API reference pages.
+2. `npm test` (script tests).
+3. `npm run audit:gate` (no high or critical advisories in production dependencies, except
+   unexpired allowlist entries).
+4. `npm run build` with `onBrokenLinks: 'throw'`.
+5. `npm run check-build`: the output contains `llms.txt`, `llms-full.txt`, the release notes
+   feeds, a `.md` copy of every runbook, and a page for every API operation.
 
 ## Governance
 
@@ -81,4 +85,4 @@ Before a change merges, all of these MUST pass:
 - Reviewers MUST check each change against the Core Principles and Quality Gates.
   Added complexity MUST be justified in the pull request description.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-12 | **Last Amended**: 2026-12-12
+**Version**: 1.1.0 | **Ratified**: 2026-12-12 | **Last Amended**: 2026-12-12

@@ -1,0 +1,8 @@
+[
+  {
+    "id": "GHSA-qxc2-j82w-r537",
+    "package": "@faker-js/faker",
+    "reason": "No fix that works: the only safe version (10.6.0) removed the faker 5 API that postman-collection 5.3.1 (latest, via docusaurus-plugin-openapi-docs) needs, so the build fails. Exposure: helpers.fake runs only at build time, when code samples are made from our own OpenAPI document (trusted input); the theme replaces this module with a shim in the browser bundle. Remove when postman-collection moves to faker >= 10.5.",
+    "expires": "2027-01-11"
+  }
+]

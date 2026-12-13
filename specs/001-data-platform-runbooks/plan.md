@@ -50,7 +50,7 @@ run the security fix loop on a schedule, and deploy to GitHub Pages when enabled
 | III. Machine-Readable by Default | `plugins/llms-export.mjs` writes `.md`, `llms.txt`, `llms-full.txt` at build time; `docs/api/` is generated and git-ignored. | PASS |
 | IV. Secure Supply Chain | `.github/dependabot.yml` (npm + actions); CI `npm audit --omit=dev --audit-level=high`; `scripts/security-fix.mjs` upgrade-then-override loop; fixes recorded. | PASS |
 | V. Release Transparency | Blog at `release-notes/` with RSS/Atom; `scripts/release-notes.mjs` writes the Security fixes section. | PASS |
-| Quality Gates | CI runs validate, test, audit, build, check-build. | PASS |
+| Quality Gates (v1.1.0) | CI runs validate, test, audit:gate (allowlist with expiry), build, check-build. | PASS |
 
 Post-design re-check (after Phase 1): PASS. No violations, so Complexity Tracking is empty.
 
