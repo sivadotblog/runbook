@@ -357,5 +357,22 @@
     "method": "override",
     "fixed_on": "2026-12-13",
     "release": "v1.0.0"
+  },
+  {
+    "id": "GHSA-wp8c-jm64-5g84",
+    "cve": "CVE-2026-133245",
+    "severity": "high",
+    "package": "parse5",
+    "title": "parse5: denial of service through incorrect low-surrogate pairing",
+    "url": "https://github.com/advisories/GHSA-wp8c-jm64-5g84",
+    "from": [
+      "7.3.0"
+    ],
+    "to": [
+      "8.1.1"
+    ],
+    "method": "override",
+    "fixed_on": "2026-12-26",
+    "release": null
   }
 ]
