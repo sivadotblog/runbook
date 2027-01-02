@@ -357,5 +357,58 @@
     "method": "override",
     "fixed_on": "2026-12-13",
     "release": "v1.0.0"
+  },
+  {
+    "id": "GHSA-wp8c-jm64-5g84",
+    "cve": "CVE-2026-133245",
+    "severity": "high",
+    "package": "parse5",
+    "title": "parse5: denial of service through incorrect low-surrogate pairing",
+    "url": "https://github.com/advisories/GHSA-wp8c-jm64-5g84",
+    "from": [
+      "7.3.0"
+    ],
+    "to": [
+      "8.1.1"
+    ],
+    "method": "override",
+    "fixed_on": "2027-01-02",
+    "release": null
+  },
+  {
+    "id": "GHSA-8862-65x6-997w",
+    "cve": "CVE-2026-162250",
+    "severity": "high",
+    "package": "ws",
+    "title": "ws: DoS via unaborted decompression after payload limit exceeded",
+    "url": "https://github.com/advisories/GHSA-8862-65x6-997w",
+    "from": [
+      "8.23.2"
+    ],
+    "to": [
+      "7.5.16",
+      "8.23.4"
+    ],
+    "method": "audit-fix",
+    "fixed_on": "2027-01-02",
+    "release": null
+  },
+  {
+    "id": "GHSA-25qv-j4h4-x525",
+    "cve": "CVE-2026-162251",
+    "severity": "high",
+    "package": "ws",
+    "title": "ws: DoS via event loop blocking when parsing WebSocket frames",
+    "url": "https://github.com/advisories/GHSA-25qv-j4h4-x525",
+    "from": [
+      "8.23.2"
+    ],
+    "to": [
+      "7.5.16",
+      "8.23.4"
+    ],
+    "method": "audit-fix",
+    "fixed_on": "2027-01-02",
+    "release": null
   }
 ]
